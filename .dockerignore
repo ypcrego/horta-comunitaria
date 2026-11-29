@@ -1,0 +1,12 @@
+node_modules
+dist
+build
+.git
+.github
+docs
+.cache
+.vite
+.env*
+*.log
+.plugins
+.opencode-skills
