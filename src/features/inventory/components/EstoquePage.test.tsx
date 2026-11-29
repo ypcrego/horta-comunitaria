@@ -1,7 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import type { User } from '@/shared/types'
 import { INVENTORY_STORAGE_KEY } from '@/shared/constants'
+import { LOCAL_STORAGE_SAVE_ERROR } from '@/shared/utils'
 import { EstoquePage } from './EstoquePage'
 
 const volunteer: User = {
@@ -32,6 +33,7 @@ describe('EstoquePage', () => {
 
   afterEach(() => {
     cleanup()
+    vi.restoreAllMocks()
     window.localStorage.clear()
   })
 
@@ -124,6 +126,20 @@ describe('EstoquePage', () => {
     fireEvent.click(screen.getByRole('button', { name: /confirmar solicitação/i }))
 
     expect(screen.getByRole('alert')).toHaveTextContent('Quantidade indisponível no estoque.')
+    expect(window.localStorage.getItem(INVENTORY_STORAGE_KEY)).toBeNull()
+  })
+
+  it('exibe erro e mantém o estoque quando a gravação falha', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('QuotaExceededError')
+    })
+    render(<EstoquePage user={volunteer} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Solicitar retirada de Enxada' }))
+    fireEvent.click(screen.getByRole('button', { name: /confirmar solicitação/i }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent(LOCAL_STORAGE_SAVE_ERROR)
+    expect(screen.getByText('4 de 4 disponíveis')).toBeInTheDocument()
     expect(window.localStorage.getItem(INVENTORY_STORAGE_KEY)).toBeNull()
   })
 })

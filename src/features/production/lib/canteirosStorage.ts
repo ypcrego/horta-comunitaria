@@ -1,23 +1,17 @@
 import type { Canteiro, CanteirosState, PlantingRecord } from '@/shared/types'
 import { CANTEIROS_STORAGE_KEY } from '@/shared/constants'
 import {
+  createLocalStorageStore,
+  isFiniteNumber,
+  isNotNull,
+  isRecord,
+} from '@/shared/utils'
+import {
   createInitialCanteirosState,
   isCanteiroStatus,
   isPlantingRecordType,
   isValidDateString,
 } from './canteiros'
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
-}
-
-function isFiniteNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value)
-}
-
-function isNotNull<Value>(value: Value | null): value is Value {
-  return value !== null
-}
 
 function normalizeCanteiro(value: unknown): Canteiro | null {
   if (!isRecord(value)) return null
@@ -105,38 +99,20 @@ export function isCanteirosState(value: unknown): value is CanteirosState {
   return normalizeCanteirosState(value) !== null
 }
 
+const canteirosStore = createLocalStorageStore<CanteirosState>({
+  key: CANTEIROS_STORAGE_KEY,
+  fallback: createInitialCanteirosState,
+  parse: normalizeCanteirosState,
+})
+
 export function loadCanteirosState(): CanteirosState {
-  if (typeof window === 'undefined') {
-    return createInitialCanteirosState()
-  }
-
-  try {
-    const rawState = window.localStorage.getItem(CANTEIROS_STORAGE_KEY)
-    if (!rawState) return createInitialCanteirosState()
-
-    const parsed: unknown = JSON.parse(rawState)
-    return normalizeCanteirosState(parsed) ?? createInitialCanteirosState()
-  } catch {
-    return createInitialCanteirosState()
-  }
+  return canteirosStore.load()
 }
 
 export function saveCanteirosState(state: CanteirosState): boolean {
-  if (typeof window === 'undefined') return false
-
-  try {
-    window.localStorage.setItem(CANTEIROS_STORAGE_KEY, JSON.stringify(state))
-    return true
-  } catch {
-    return false
-  }
+  return canteirosStore.save(state)
 }
 
 export function clearCanteirosState(): void {
-  if (typeof window === 'undefined') return
-  try {
-    window.localStorage.removeItem(CANTEIROS_STORAGE_KEY)
-  } catch {
-    // Ignora ambientes em que o localStorage não está disponível.
-  }
+  canteirosStore.clear()
 }
