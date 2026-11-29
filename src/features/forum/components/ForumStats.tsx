@@ -1,4 +1,5 @@
 import { FORUM_CATEGORIES } from '@/shared/constants'
+import { StatCard } from '@/shared/components'
 
 export function ForumStats({
   topics,
@@ -36,32 +37,13 @@ export function ForumStats({
       style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}
     >
       {stats.map((stat) => (
-        <div
+        <StatCard
           key={stat.id}
-          className="px-5 py-4"
-          style={{
-            background: 'var(--card)',
-            border: '1px solid var(--border)',
-            borderRadius: 'var(--radius)',
-          }}
-        >
-          <p
-            className="text-xs uppercase tracking-widest mb-2"
-            style={{ color: 'var(--muted-foreground)' }}
-          >
-            {stat.label}
-          </p>
-          <p
-            data-testid={`forum-stat-${stat.id}`}
-            className="text-2xl mb-0.5"
-            style={{ fontFamily: 'Fraunces, serif', color: 'var(--primary)' }}
-          >
-            {stat.value}
-          </p>
-          <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
-            {stat.sub}
-          </p>
-        </div>
+          label={stat.label}
+          value={stat.value}
+          sub={stat.sub}
+          testId={`forum-stat-${stat.id}`}
+        />
       ))}
     </div>
   )

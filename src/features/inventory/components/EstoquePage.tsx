@@ -8,6 +8,15 @@ import {
 } from '@/shared/constants'
 import { formatDateTime } from '@/shared/utils'
 import {
+  Badge,
+  Card,
+  FeedbackBanner,
+  FormField,
+  SelectInput,
+  StatCard,
+  TextInput,
+} from '@/shared/components'
+import {
   getActiveLoans,
   getItemActiveLoans,
   getItemRequesters,
@@ -144,101 +153,46 @@ export function EstoquePage({ user }: { user: User }) {
       </div>
 
       {!isCoord && (
-        <div
-          className="mb-6 px-4 py-3 text-sm"
-          style={{
-            background: '#fdf5e6',
-            border: '1px solid #d4a84b',
-            borderRadius: 'var(--radius)',
-            color: '#7a5c00',
-          }}
-        >
+        <FeedbackBanner type="warning" className="mb-6">
           Você pode solicitar a retirada de ferramentas disponíveis. O cadastro de novos itens e o
           registro de devoluções são restritos ao coordenador.
-        </div>
+        </FeedbackBanner>
       )}
 
       {feedback && (
-        <div
-          role={feedback.type === 'error' ? 'alert' : 'status'}
-          className="mb-4 px-4 py-3 text-sm"
-          style={{
-            background: feedback.type === 'error' ? '#fdf0ec' : '#eaf4ec',
-            border: `1px solid ${feedback.type === 'error' ? '#e2a090' : '#6aaa7a'}`,
-            borderRadius: 'var(--radius)',
-            color: feedback.type === 'error' ? 'var(--accent)' : '#1e4d2b',
-          }}
-        >
+        <FeedbackBanner type={feedback.type} className="mb-4">
           {feedback.message}
-        </div>
+        </FeedbackBanner>
       )}
 
       {showAddForm && isCoord && (
-        <div
-          className="mb-6 p-5"
-          style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)' }}
-        >
+        <Card className="mb-6 p-5">
           <h3 className="text-base mb-4" style={{ fontFamily: 'Fraunces, serif' }}>
             Nova ferramenta
           </h3>
           <form onSubmit={handleAddItem} className="flex flex-wrap gap-4 items-end">
-            <div className="flex-1 min-w-44">
-              <label
-                htmlFor="inventory-name"
-                className="block text-xs uppercase tracking-widest mb-1.5"
-                style={{ color: 'var(--muted-foreground)' }}
-              >
-                Nome
-              </label>
-              <input
+            <FormField htmlFor="inventory-name" label="Nome" className="flex-1 min-w-44">
+              <TextInput
                 id="inventory-name"
                 value={addName}
                 onChange={(e) => setAddName(e.target.value)}
                 required
                 placeholder="ex: Serrote"
-                className="w-full px-3 py-2.5 text-sm outline-none"
-                style={{
-                  background: 'var(--background)',
-                  border: '1px solid var(--border)',
-                  borderRadius: 'var(--radius)',
-                  color: 'var(--foreground)',
-                }}
               />
-            </div>
-            <div className="flex-1 min-w-40">
-              <label
-                htmlFor="inventory-category"
-                className="block text-xs uppercase tracking-widest mb-1.5"
-                style={{ color: 'var(--muted-foreground)' }}
-              >
-                Categoria
-              </label>
-              <select
+            </FormField>
+            <FormField htmlFor="inventory-category" label="Categoria" className="flex-1 min-w-40">
+              <SelectInput
                 id="inventory-category"
                 value={addCategory}
                 onChange={(e) => setAddCategory(e.target.value)}
-                className="w-full px-3 py-2.5 text-sm outline-none"
-                style={{
-                  background: 'var(--background)',
-                  border: '1px solid var(--border)',
-                  borderRadius: 'var(--radius)',
-                  color: 'var(--foreground)',
-                }}
               >
                 {INVENTORY_CATEGORIES.map((category) => (
                   <option key={category}>{category}</option>
                 ))}
-              </select>
-            </div>
-            <div className="w-28">
-              <label
-                htmlFor="inventory-quantity"
-                className="block text-xs uppercase tracking-widest mb-1.5"
-                style={{ color: 'var(--muted-foreground)' }}
-              >
-                Quantidade
-              </label>
-              <input
+              </SelectInput>
+            </FormField>
+            <FormField htmlFor="inventory-quantity" label="Quantidade" className="w-28">
+              <TextInput
                 id="inventory-quantity"
                 type="number"
                 min="1"
@@ -246,15 +200,8 @@ export function EstoquePage({ user }: { user: User }) {
                 value={addQuantity}
                 onChange={(e) => setAddQuantity(e.target.value)}
                 required
-                className="w-full px-3 py-2.5 text-sm outline-none"
-                style={{
-                  background: 'var(--background)',
-                  border: '1px solid var(--border)',
-                  borderRadius: 'var(--radius)',
-                  color: 'var(--foreground)',
-                }}
               />
-            </div>
+            </FormField>
             <div className="flex gap-2">
               <button
                 type="button"
@@ -277,15 +224,11 @@ export function EstoquePage({ user }: { user: User }) {
               </button>
             </div>
           </form>
-        </div>
+        </Card>
       )}
 
       {requestingItem && (
-        <div
-          aria-label="Solicitação de retirada"
-          className="mb-6 p-5"
-          style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)' }}
-        >
+        <Card aria-label="Solicitação de retirada" className="mb-6 p-5">
           <h3 className="text-base mb-1" style={{ fontFamily: 'Fraunces, serif' }}>
             Retirar: {requestingItem.name}
           </h3>
@@ -293,15 +236,8 @@ export function EstoquePage({ user }: { user: User }) {
             Disponível: {requestingItem.availableQuantity} de {requestingItem.totalQuantity} unidades.
           </p>
           <form onSubmit={handleRequestItem} className="flex flex-wrap gap-4 items-end">
-            <div className="w-32">
-              <label
-                htmlFor="request-quantity"
-                className="block text-xs uppercase tracking-widest mb-1.5"
-                style={{ color: 'var(--muted-foreground)' }}
-              >
-                Quantidade
-              </label>
-              <input
+            <FormField htmlFor="request-quantity" label="Quantidade" className="w-32">
+              <TextInput
                 id="request-quantity"
                 type="number"
                 min="1"
@@ -309,15 +245,8 @@ export function EstoquePage({ user }: { user: User }) {
                 value={requestQuantity}
                 onChange={(e) => setRequestQuantity(e.target.value)}
                 required
-                className="w-full px-3 py-2.5 text-sm outline-none"
-                style={{
-                  background: 'var(--background)',
-                  border: '1px solid var(--border)',
-                  borderRadius: 'var(--radius)',
-                  color: 'var(--foreground)',
-                }}
               />
-            </div>
+            </FormField>
             <p className="text-sm pb-2.5" style={{ color: 'var(--muted-foreground)' }}>
               Solicitante: <strong style={{ color: 'var(--foreground)' }}>{user.name}</strong>
             </p>
@@ -343,7 +272,7 @@ export function EstoquePage({ user }: { user: User }) {
               </button>
             </div>
           </form>
-        </div>
+        </Card>
       )}
 
       <div
@@ -351,21 +280,7 @@ export function EstoquePage({ user }: { user: User }) {
         style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}
       >
         {stats.map((stat) => (
-          <div
-            key={stat.label}
-            className="px-5 py-4"
-            style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)' }}
-          >
-            <p className="text-xs uppercase tracking-widest mb-2" style={{ color: 'var(--muted-foreground)' }}>
-              {stat.label}
-            </p>
-            <p className="text-2xl mb-0.5" style={{ fontFamily: 'Fraunces, serif', color: 'var(--primary)' }}>
-              {stat.value}
-            </p>
-            <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
-              {stat.sub}
-            </p>
-          </div>
+          <StatCard key={stat.label} label={stat.label} value={stat.value} sub={stat.sub} />
         ))}
       </div>
 
@@ -380,15 +295,11 @@ export function EstoquePage({ user }: { user: User }) {
           const inUse = itemLoans.reduce((total, loan) => total + loan.quantity, 0)
 
           return (
-            <article
+            <Card
+              as="article"
               key={item.id}
               aria-label={`Ferramenta ${item.name}`}
               className="p-5"
-              style={{
-                background: 'var(--card)',
-                border: '1px solid var(--border)',
-                borderRadius: 'var(--radius)',
-              }}
             >
               <div className="flex items-start justify-between gap-3 mb-4">
                 <div>
@@ -399,18 +310,12 @@ export function EstoquePage({ user }: { user: User }) {
                     {item.category}
                   </p>
                 </div>
-                <span
-                  className="text-xs px-2 py-0.5 shrink-0"
-                  style={{
-                    background: status === 'disponivel' ? '#eaf4ec' : '#fdf5e6',
-                    border: `1px solid ${status === 'disponivel' ? '#6aaa7a' : '#d4a84b'}`,
-                    color: status === 'disponivel' ? '#1e4d2b' : '#7a5c00',
-                    borderRadius: 12,
-                    whiteSpace: 'nowrap',
-                  }}
+                <Badge
+                  tone={status === 'disponivel' ? 'success' : 'warning'}
+                  className="shrink-0"
                 >
                   {INVENTORY_STATUS_LABELS[status]}
-                </span>
+                </Badge>
               </div>
 
               <div className="space-y-2 text-sm mb-4">
@@ -430,7 +335,8 @@ export function EstoquePage({ user }: { user: User }) {
 
               {requesters.length > 0 && (
                 <p className="text-xs mb-4" style={{ color: 'var(--muted-foreground)' }}>
-                  Solicitante(s): <strong style={{ color: 'var(--foreground)' }}>{requesters.join(', ')}</strong>
+                  Solicitante(s):{' '}
+                  <strong style={{ color: 'var(--foreground)' }}>{requesters.join(', ')}</strong>
                 </p>
               )}
 
@@ -452,15 +358,12 @@ export function EstoquePage({ user }: { user: User }) {
                   Todas as unidades estão em uso.
                 </p>
               )}
-            </article>
+            </Card>
           )
         })}
       </div>
 
-      <div
-        className="mb-8 p-5"
-        style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)' }}
-      >
+      <Card className="mb-8 p-5">
         <div className="flex items-center justify-between gap-3 mb-4">
           <h3 className="text-base" style={{ fontFamily: 'Fraunces, serif' }}>
             Retiradas em andamento
@@ -494,17 +397,7 @@ export function EstoquePage({ user }: { user: User }) {
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span
-                    className="text-xs px-2 py-0.5"
-                    style={{
-                      background: '#fdf5e6',
-                      border: '1px solid #d4a84b',
-                      color: '#7a5c00',
-                      borderRadius: 12,
-                    }}
-                  >
-                    Em andamento
-                  </span>
+                  <Badge tone="warning">Em andamento</Badge>
                   {isCoord ? (
                     <button
                       onClick={() => handleReturnLoan(loan)}
@@ -528,11 +421,9 @@ export function EstoquePage({ user }: { user: User }) {
             ))}
           </div>
         )}
-      </div>
+      </Card>
 
-      <div
-        style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)' }}
-      >
+      <Card>
         <div className="px-5 py-3 border-b" style={{ borderColor: 'var(--border)' }}>
           <h3 className="text-base" style={{ fontFamily: 'Fraunces, serif' }}>
             Histórico de movimentações
@@ -579,7 +470,7 @@ export function EstoquePage({ user }: { user: User }) {
             </tbody>
           </table>
         )}
-      </div>
+      </Card>
     </div>
   )
 }

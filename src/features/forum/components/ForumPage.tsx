@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { ForumCategory, User } from '@/shared/types'
 import { FORUM_CATEGORIES } from '@/shared/constants'
+import { Card, FeedbackBanner } from '@/shared/components'
 import { useForum } from '../hooks/useForum'
 import {
   filterTopics,
@@ -122,18 +123,9 @@ export function ForumPage({ user }: { user: User }) {
       ) : (
         <>
           {feedback && (
-            <div
-              role={feedback.type === 'error' ? 'alert' : 'status'}
-              className="mb-4 px-4 py-3 text-sm"
-              style={{
-                background: feedback.type === 'error' ? '#fdf0ec' : '#eaf4ec',
-                border: `1px solid ${feedback.type === 'error' ? '#e2a090' : '#6aaa7a'}`,
-                borderRadius: 'var(--radius)',
-                color: feedback.type === 'error' ? '#8a3b12' : '#1e4d2b',
-              }}
-            >
+            <FeedbackBanner type={feedback.type} className="mb-4">
               {feedback.message}
-            </div>
+            </FeedbackBanner>
           )}
 
           {showForm && (
@@ -158,19 +150,14 @@ export function ForumPage({ user }: { user: User }) {
           />
 
           {filteredTopics.length === 0 ? (
-            <div
+            <Card
               className="text-center py-12 text-sm"
-              style={{
-                color: 'var(--muted-foreground)',
-                background: 'var(--card)',
-                border: '1px solid var(--border)',
-                borderRadius: 'var(--radius)',
-              }}
+              style={{ color: 'var(--muted-foreground)' }}
             >
               {topics.length === 0
                 ? 'Nenhum tópico publicado ainda.'
                 : 'Nenhum tópico nesta categoria.'}
-            </div>
+            </Card>
           ) : (
             <div className="space-y-3">
               {filteredTopics.map((topic) => (

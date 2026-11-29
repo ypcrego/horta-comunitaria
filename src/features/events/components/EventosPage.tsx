@@ -2,6 +2,14 @@ import { useState } from 'react'
 import type React from 'react'
 import type { User, Event } from '@/shared/types'
 import { today, formatDate } from '@/shared/utils'
+import {
+  Badge,
+  Card,
+  FeedbackBanner,
+  FormField,
+  TextInput,
+  TextareaInput,
+} from '@/shared/components'
 
 export function EventosPage({
   user,
@@ -74,138 +82,78 @@ export function EventosPage({
       </div>
 
       {!isCoord && (
-        <div
-          className="mb-6 px-4 py-3 text-sm"
-          style={{
-            background: '#fdf5e6',
-            border: '1px solid #d4a84b',
-            borderRadius: 'var(--radius)',
-            color: '#7a5c00',
-          }}
-        >
-          Você está visualizando os eventos como voluntário. O agendamento de novos eventos é restrito ao coordenador.
-        </div>
+        <FeedbackBanner type="warning" className="mb-6">
+          Você está visualizando os eventos como voluntário. O agendamento de novos eventos é
+          restrito ao coordenador.
+        </FeedbackBanner>
       )}
 
       {success && (
-        <div
-          className="mb-4 px-4 py-3 text-sm"
-          style={{
-            background: '#eaf4ec',
-            border: '1px solid #6aaa7a',
-            borderRadius: 'var(--radius)',
-            color: '#1e4d2b',
-          }}
-        >
+        <FeedbackBanner type="success" className="mb-4">
           Evento criado com sucesso e adicionado à lista de próximos eventos.
-        </div>
+        </FeedbackBanner>
       )}
 
-      {/* Form */}
       {showForm && isCoord && (
-        <div
-          className="mb-6 p-5"
-          style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)' }}
-        >
+        <Card className="mb-6 p-5">
           <h3 className="text-base mb-4" style={{ fontFamily: 'Fraunces, serif' }}>
             Novo Evento
           </h3>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-xs uppercase tracking-widest mb-1.5" style={{ color: 'var(--muted-foreground)' }}>
-                Título
-              </label>
-              <input
+            <FormField htmlFor="event-title" label="Título">
+              <TextInput
+                id="event-title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 required
                 placeholder="ex: Visita guiada — Turma de Biologia"
-                className="w-full px-3 py-2.5 text-sm outline-none"
-                style={{
-                  background: 'var(--background)',
-                  border: '1px solid var(--border)',
-                  borderRadius: 'var(--radius)',
-                  color: 'var(--foreground)',
-                }}
               />
-            </div>
+            </FormField>
+
             <div className="flex gap-4 flex-wrap">
-              <div className="flex-1 min-w-36">
-                <label className="block text-xs uppercase tracking-widest mb-1.5" style={{ color: 'var(--muted-foreground)' }}>
-                  Data
-                </label>
-                <input
+              <FormField htmlFor="event-date" label="Data" className="flex-1 min-w-36">
+                <TextInput
+                  id="event-date"
                   type="date"
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
                   required
                   min={today()}
-                  className="w-full px-3 py-2.5 text-sm outline-none"
-                  style={{
-                    background: 'var(--background)',
-                    border: '1px solid var(--border)',
-                    borderRadius: 'var(--radius)',
-                    color: 'var(--foreground)',
-                  }}
                 />
-              </div>
-              <div className="flex-1 min-w-28">
-                <label className="block text-xs uppercase tracking-widest mb-1.5" style={{ color: 'var(--muted-foreground)' }}>
-                  Horário
-                </label>
-                <input
+              </FormField>
+              <FormField htmlFor="event-time" label="Horário" className="flex-1 min-w-28">
+                <TextInput
+                  id="event-time"
                   type="time"
                   value={time}
                   onChange={(e) => setTime(e.target.value)}
                   required
-                  className="w-full px-3 py-2.5 text-sm outline-none"
-                  style={{
-                    background: 'var(--background)',
-                    border: '1px solid var(--border)',
-                    borderRadius: 'var(--radius)',
-                    color: 'var(--foreground)',
-                  }}
                 />
-              </div>
-              <div className="flex-1 min-w-28">
-                <label className="block text-xs uppercase tracking-widest mb-1.5" style={{ color: 'var(--muted-foreground)' }}>
-                  Vagas
-                </label>
-                <input
+              </FormField>
+              <FormField htmlFor="event-capacity" label="Vagas" className="flex-1 min-w-28">
+                <TextInput
+                  id="event-capacity"
                   type="number"
                   min="1"
                   value={capacity}
                   onChange={(e) => setCapacity(e.target.value)}
                   required
                   placeholder="ex: 30"
-                  className="w-full px-3 py-2.5 text-sm outline-none"
-                  style={{
-                    background: 'var(--background)',
-                    border: '1px solid var(--border)',
-                    borderRadius: 'var(--radius)',
-                    color: 'var(--foreground)',
-                  }}
                 />
-              </div>
+              </FormField>
             </div>
-            <div>
-              <label className="block text-xs uppercase tracking-widest mb-1.5" style={{ color: 'var(--muted-foreground)' }}>
-                Descrição
-              </label>
-              <textarea
+
+            <FormField htmlFor="event-description" label="Descrição">
+              <TextareaInput
+                id="event-description"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 rows={3}
                 placeholder="Descreva brevemente o evento…"
-                className="w-full px-3 py-2.5 text-sm outline-none resize-none"
-                style={{
-                  background: 'var(--background)',
-                  border: '1px solid var(--border)',
-                  borderRadius: 'var(--radius)',
-                  color: 'var(--foreground)',
-                }}
+                className="resize-none"
               />
-            </div>
+            </FormField>
+
             <div className="flex gap-2 justify-end pt-1">
               <button
                 type="button"
@@ -228,10 +176,9 @@ export function EventosPage({
               </button>
             </div>
           </form>
-        </div>
+        </Card>
       )}
 
-      {/* Tab switcher */}
       <div
         className="flex gap-1 mb-5 p-1"
         style={{
@@ -258,26 +205,16 @@ export function EventosPage({
         ))}
       </div>
 
-      {/* Event cards */}
       <div className="space-y-3">
         {displayed.length === 0 && (
-          <div
-            className="text-center py-12 text-sm"
-            style={{ color: 'var(--muted-foreground)', background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)' }}
-          >
-            {tab === 'upcoming' ? 'Nenhum evento futuro agendado.' : 'Nenhum evento passado no histórico.'}
-          </div>
+          <Card className="text-center py-12 text-sm" style={{ color: 'var(--muted-foreground)' }}>
+            {tab === 'upcoming'
+              ? 'Nenhum evento futuro agendado.'
+              : 'Nenhum evento passado no histórico.'}
+          </Card>
         )}
         {displayed.map((ev) => (
-          <div
-            key={ev.id}
-            className="flex gap-4 p-5"
-            style={{
-              background: 'var(--card)',
-              border: '1px solid var(--border)',
-              borderRadius: 'var(--radius)',
-            }}
-          >
+          <Card as="article" key={ev.id} className="flex gap-4 p-5">
             <div
               className="shrink-0 text-center px-3 py-1.5"
               style={{
@@ -297,18 +234,7 @@ export function EventosPage({
             <div className="flex-1">
               <div className="flex items-start justify-between gap-2">
                 <p className="font-medium text-sm">{ev.title}</p>
-                {!isCoord && (
-                  <span
-                    className="text-xs px-2 py-0.5 shrink-0"
-                    style={{
-                      background: 'var(--muted)',
-                      color: 'var(--muted-foreground)',
-                      borderRadius: 12,
-                    }}
-                  >
-                    somente leitura
-                  </span>
-                )}
+                {!isCoord && <Badge tone="neutral">somente leitura</Badge>}
               </div>
               {ev.description && (
                 <p className="text-xs mt-1" style={{ color: 'var(--muted-foreground)' }}>
@@ -322,7 +248,7 @@ export function EventosPage({
                 <span>por {ev.createdBy}</span>
               </div>
             </div>
-          </div>
+          </Card>
         ))}
       </div>
     </div>
