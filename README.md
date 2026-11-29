@@ -44,7 +44,7 @@ O que esperar: o Coordenador cadastra produção (em kg), agenda eventos, gerenc
 ## Estrutura
 ```
 src/
-  features/   auth, dashboard, production, events, inventory
+  features/   auth, dashboard, production, events, inventory, forum
   shared/     types, constants, utils, components
   App.tsx     composição (navegação e sessão)
 ```
