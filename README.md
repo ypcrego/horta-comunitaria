@@ -25,10 +25,11 @@ Pré-requisitos: Node 22 e pnpm 10 (versões em `.mise.toml`).
 
 ```bash
 pnpm install
-pnpm dev      # servidor de desenvolvimento
-pnpm lint     # lint (Oxlint)
-pnpm test     # testes (Vitest)
-pnpm build    # build de produção
+pnpm dev        # servidor de desenvolvimento
+pnpm lint       # lint (Oxlint)
+pnpm typecheck  # verificação de tipos (TypeScript)
+pnpm test       # testes (Vitest)
+pnpm build      # build de produção
 ```
 
 Logins de demonstração (dados mock, sem banco de dados):
@@ -38,7 +39,7 @@ Logins de demonstração (dados mock, sem banco de dados):
 | Coordenador | coordenador@ufrn.br | senha123 |
 | Voluntário | voluntario@ufrn.br | senha123 |
 
-O que esperar: o Coordenador cadastra produção, agenda eventos e gerencia o estoque (cadastro de ferramentas e devoluções). O Voluntário visualiza os dados e pode solicitar a retirada de ferramentas disponíveis. Toda a equipe pode participar do Fórum criando tópicos e respondendo mensagens. Os tópicos e respostas do Fórum ficam salvos no `localStorage` do navegador.
+O que esperar: o Coordenador cadastra produção (em kg), agenda eventos, gerencia o cadastro de canteiros e o estoque (cadastro de ferramentas e devoluções). O Voluntário visualiza os dados, pode solicitar a retirada de ferramentas disponíveis e toda a equipe pode registrar plantio, manejo e colheita no mapa de canteiros. Os canteiros e o histórico de plantio ficam salvos no `localStorage` do navegador. O histórico pode ser filtrado por setor ou canteiro, aceita data retroativa e pode ser exportado em CSV.
 
 ## Estrutura
 ```
