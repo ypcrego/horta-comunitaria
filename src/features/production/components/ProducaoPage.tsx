@@ -53,7 +53,6 @@ export function ProducaoPage({
   const canCreateProduction = hasPermission(user, 'production:create')
   const canManageCanteiros = hasPermission(user, 'canteiros:manage')
   const canCreatePlanting = hasPermission(user, 'planting:create')
-  const isCoord = canCreateProduction && canManageCanteiros
 
   const totalKg = productions.reduce((s, p) => s + p.weightKg, 0)
   const byType: Record<string, number> = {}
@@ -154,18 +153,20 @@ export function ProducaoPage({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button
-            onClick={openPlantingForm}
-            className="px-4 py-2.5 text-sm font-medium transition-opacity hover:opacity-90"
-            style={{
-              background: 'var(--primary)',
-              color: 'var(--primary-foreground)',
-              borderRadius: 'var(--radius)',
-            }}
-          >
-            + Novo plantio
-          </button>
-          {isCoord && (
+          {canCreatePlanting && (
+            <button
+              onClick={openPlantingForm}
+              className="px-4 py-2.5 text-sm font-medium transition-opacity hover:opacity-90"
+              style={{
+                background: 'var(--primary)',
+                color: 'var(--primary-foreground)',
+                borderRadius: 'var(--radius)',
+              }}
+            >
+              + Novo plantio
+            </button>
+          )}
+          {canCreateProduction && (
             <button
               onClick={() => setShowForm(!showForm)}
               className="px-4 py-2.5 text-sm font-medium transition-opacity hover:opacity-90"
@@ -182,7 +183,7 @@ export function ProducaoPage({
       </div>
 
       {/* Restricted notice for volunteers */}
-      {!isCoord && (
+      {!canCreateProduction && (
         <div
           className="mb-6 px-4 py-3 text-sm"
           style={{
@@ -240,7 +241,7 @@ export function ProducaoPage({
       <CanteiroMap
         canteiros={canteiros}
         records={records}
-        canManage={isCoord}
+        canManage={canManageCanteiros}
         onCreate={openNewCanteiroForm}
         onEdit={openEditCanteiroForm}
       >
@@ -282,7 +283,7 @@ export function ProducaoPage({
       )}
 
       {/* Production form */}
-      {showForm && isCoord && (
+      {showForm && canCreateProduction && (
         <div
           className="mb-6 p-5"
           style={{

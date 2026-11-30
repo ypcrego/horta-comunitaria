@@ -1,3 +1,4 @@
 export * from './components/LoginPage'
-export { ROLE_LABELS, ROLE_PERMISSIONS } from '@/shared/constants'
-export { getRoleLabel, hasPermission, isCoordinator } from '@/shared/utils'
+export * from './components/EquipePage'
+export { ROLE_LABELS, ROLE_PERMISSIONS, PERMISSION_DEFINITIONS } from '@/shared/constants'
+export { getRoleLabel, getUserPermissions, hasPermission, isCoordinator } from '@/shared/utils'

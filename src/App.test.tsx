@@ -275,6 +275,9 @@ describe('Caracterização do App (comportamento original)', () => {
       fireEvent.click(screen.getByRole('button', { name: /eventos/i }))
       expect(screen.queryByRole('button', { name: '+ Novo evento' })).not.toBeInTheDocument()
 
+      // Sidebar oculta a aba administrativa Equipe para Voluntário
+      expect(screen.queryByRole('button', { name: /equipe/i })).not.toBeInTheDocument()
+
       // Fórum: pode criar e responder tópicos, sem ações de moderação
       fireEvent.click(screen.getByRole('button', { name: /fórum/i }))
       expect(screen.getByRole('button', { name: '+ Novo tópico' })).toBeInTheDocument()
@@ -288,6 +291,42 @@ describe('Caracterização do App (comportamento original)', () => {
       expect(within(detail).getByRole('button', { name: 'Enviar resposta' })).toBeInTheDocument()
       expect(within(detail).queryByRole('button', { name: /remover resposta/i })).not.toBeInTheDocument()
       expect(within(detail).queryByRole('button', { name: /remover tópico/i })).not.toBeInTheDocument()
+    })
+
+    it('permite ao Coordenador criar usuário com permissões personalizadas e aplicá-las no login', () => {
+      render(<App />)
+      loginAs('coordenador@ufrn.br', 'senha123')
+
+      fireEvent.click(screen.getByRole('button', { name: /equipe/i }))
+      expect(screen.getByRole('heading', { level: 2, name: 'Equipe e Permissões' })).toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: '+ Novo usuário' }))
+      fireEvent.change(screen.getByLabelText('Nome completo'), {
+        target: { value: 'Mariana Souza' },
+      })
+      fireEvent.change(screen.getByLabelText('E-mail'), {
+        target: { value: 'mariana@ufrn.br' },
+      })
+      fireEvent.change(screen.getByLabelText('Senha inicial'), {
+        target: { value: 'horta123' },
+      })
+      fireEvent.click(screen.getByLabelText('Criar e editar canteiros'))
+      fireEvent.click(screen.getByRole('button', { name: 'Criar usuário' }))
+
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'Usuário "Mariana Souza" criado como Voluntário(a).',
+      )
+
+      fireEvent.click(screen.getByRole('button', { name: /sair do sistema/i }))
+      loginAs('mariana@ufrn.br', 'horta123')
+
+      expect(screen.getByText('Bom dia, Mariana.')).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /equipe/i })).not.toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: /produção/i }))
+      expect(screen.getByRole('button', { name: '+ Novo canteiro' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Editar Canteiro 1' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: '+ Novo registro' })).not.toBeInTheDocument()
     })
   })
 })

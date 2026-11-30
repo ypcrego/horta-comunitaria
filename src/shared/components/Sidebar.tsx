@@ -102,6 +102,29 @@ export function Sidebar({
         </svg>
       ),
     },
+    {
+      id: 'equipe',
+      label: 'Equipe',
+      permission: 'users:manage',
+      icon: (
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <circle cx="6" cy="5.5" r="2.2" stroke="currentColor" strokeWidth="1.3" />
+          <path
+            d="M2 13c0-2.1 1.8-3.5 4-3.5s4 1.4 4 3.5"
+            stroke="currentColor"
+            strokeWidth="1.3"
+            strokeLinecap="round"
+          />
+          <circle cx="11.5" cy="6" r="1.7" stroke="currentColor" strokeWidth="1.3" />
+          <path
+            d="M11 9.8c1.6.2 3 1.4 3 3.2"
+            stroke="currentColor"
+            strokeWidth="1.3"
+            strokeLinecap="round"
+          />
+        </svg>
+      ),
+    },
   ]
 
   return (
