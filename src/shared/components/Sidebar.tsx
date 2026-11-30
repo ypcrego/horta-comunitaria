@@ -1,5 +1,6 @@
 import type React from 'react'
-import type { User, Tab } from '../types'
+import type { Permission, User, Tab } from '../types'
+import { getRoleLabel, hasPermission } from '../utils'
 
 export function Sidebar({
   user,
@@ -12,7 +13,7 @@ export function Sidebar({
   onTabChange: (t: Tab) => void
   onLogout: () => void
 }) {
-  const navItems: { id: Tab; label: string; icon: React.ReactNode; coordOnly?: boolean }[] = [
+  const navItems: { id: Tab; label: string; icon: React.ReactNode; permission?: Permission }[] = [
     {
       id: 'dashboard',
       label: 'Painel',
@@ -39,7 +40,6 @@ export function Sidebar({
           <path d="M8 7v5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
         </svg>
       ),
-      coordOnly: false,
     },
     {
       id: 'estoque',
@@ -102,6 +102,29 @@ export function Sidebar({
         </svg>
       ),
     },
+    {
+      id: 'equipe',
+      label: 'Equipe',
+      permission: 'users:manage',
+      icon: (
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <circle cx="6" cy="5.5" r="2.2" stroke="currentColor" strokeWidth="1.3" />
+          <path
+            d="M2 13c0-2.1 1.8-3.5 4-3.5s4 1.4 4 3.5"
+            stroke="currentColor"
+            strokeWidth="1.3"
+            strokeLinecap="round"
+          />
+          <circle cx="11.5" cy="6" r="1.7" stroke="currentColor" strokeWidth="1.3" />
+          <path
+            d="M11 9.8c1.6.2 3 1.4 3 3.2"
+            stroke="currentColor"
+            strokeWidth="1.3"
+            strokeLinecap="round"
+          />
+        </svg>
+      ),
+    },
   ]
 
   return (
@@ -129,25 +152,27 @@ export function Sidebar({
       </div>
 
       <nav className="flex-1 py-4 px-3 space-y-0.5">
-        {navItems.map((item) => {
-          const active = activeTab === item.id
-          return (
-            <button
-              key={item.id}
-              onClick={() => onTabChange(item.id)}
-              className="w-full flex items-center gap-3 px-3 py-2.5 text-sm text-left transition-all"
-              style={{
-                borderRadius: 'var(--radius)',
-                background: active ? 'rgba(244,237,224,0.12)' : 'transparent',
-                color: active ? '#f4ede0' : '#a8c5b0',
-                fontWeight: active ? 500 : 400,
-              }}
-            >
-              <span style={{ opacity: active ? 1 : 0.7 }}>{item.icon}</span>
-              {item.label}
-            </button>
-          )
-        })}
+        {navItems
+          .filter((item) => !item.permission || hasPermission(user, item.permission))
+          .map((item) => {
+            const active = activeTab === item.id
+            return (
+              <button
+                key={item.id}
+                onClick={() => onTabChange(item.id)}
+                className="w-full flex items-center gap-3 px-3 py-2.5 text-sm text-left transition-all"
+                style={{
+                  borderRadius: 'var(--radius)',
+                  background: active ? 'rgba(244,237,224,0.12)' : 'transparent',
+                  color: active ? '#f4ede0' : '#a8c5b0',
+                  fontWeight: active ? 500 : 400,
+                }}
+              >
+                <span style={{ opacity: active ? 1 : 0.7 }}>{item.icon}</span>
+                {item.label}
+              </button>
+            )
+          })}
       </nav>
 
       <div className="px-4 py-5 border-t" style={{ borderColor: '#2d6040' }}>
@@ -155,8 +180,12 @@ export function Sidebar({
           <p className="text-xs font-semibold truncate" style={{ color: '#f4ede0' }}>
             {user.name}
           </p>
-          <p className="text-xs truncate" style={{ color: '#7aad8a' }}>
-            {user.role === 'coordenador' ? 'Coordenador(a)' : 'Voluntário(a)'}
+          <p
+            data-testid="sidebar-user-role"
+            className="text-xs truncate"
+            style={{ color: '#7aad8a' }}
+          >
+            {getRoleLabel(user.role)}
           </p>
         </div>
         <button

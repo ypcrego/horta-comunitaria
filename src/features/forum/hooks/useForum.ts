@@ -4,6 +4,9 @@ import { LOCAL_STORAGE_SAVE_ERROR } from '@/shared/utils'
 import {
   addReply as addReplyToState,
   addTopic as addTopicToState,
+  removeReply as removeReplyFromState,
+  removeTopic as removeTopicFromState,
+  togglePinTopic as togglePinTopicInState,
   type NewTopicInput,
 } from '../lib/forum'
 import { loadForumState, saveForumState } from '../lib/forumStorage'
@@ -44,9 +47,30 @@ export function useForum() {
     return commit(result.state)
   }
 
+  function togglePinTopic(topicId: number): string | null {
+    const result = togglePinTopicInState(stateRef.current, topicId)
+    if (result.error) return result.error
+    return commit(result.state)
+  }
+
+  function deleteTopic(topicId: number): string | null {
+    const result = removeTopicFromState(stateRef.current, topicId)
+    if (result.error) return result.error
+    return commit(result.state)
+  }
+
+  function deleteReply(topicId: number, replyId: number): string | null {
+    const result = removeReplyFromState(stateRef.current, topicId, replyId)
+    if (result.error) return result.error
+    return commit(result.state)
+  }
+
   return {
     topics: state.topics,
     createTopic,
     replyToTopic,
+    togglePinTopic,
+    deleteTopic,
+    deleteReply,
   }
 }

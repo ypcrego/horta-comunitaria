@@ -7,6 +7,7 @@ import {
   INVENTORY_STATUS_LABELS,
 } from '@/shared/constants'
 import { formatDateTime } from '@/shared/utils'
+import { hasPermission } from '@/features/auth'
 import {
   Badge,
   Card,
@@ -34,7 +35,7 @@ function quantityLabel(quantity: number) {
 }
 
 export function EstoquePage({ user }: { user: User }) {
-  const { items, movements, requestItem, returnLoan, addItem } = useInventory()
+  const { items, movements, requestItem, approveLoan, returnLoan, addItem } = useInventory()
   const [showAddForm, setShowAddForm] = useState(false)
   const [addName, setAddName] = useState('')
   const [addCategory, setAddCategory] = useState<string>(INVENTORY_CATEGORIES[0])
@@ -43,7 +44,8 @@ export function EstoquePage({ user }: { user: User }) {
   const [requestQuantity, setRequestQuantity] = useState('1')
   const [feedback, setFeedback] = useState<Feedback | null>(null)
 
-  const isCoord = user.role === 'coordenador'
+  const isCoord = hasPermission(user, 'inventory:manage')
+  const canRequest = hasPermission(user, 'inventory:request')
   const activeLoans = getActiveLoans(movements)
   const requestingItem = items.find((item) => item.id === requestingItemId) ?? null
   const availableUnits = items.reduce((total, item) => total + item.availableQuantity, 0)
@@ -67,12 +69,14 @@ export function EstoquePage({ user }: { user: User }) {
   ]
 
   function openAddForm() {
+    if (!isCoord) return
     setRequestingItemId(null)
     setFeedback(null)
     setShowAddForm((current) => !current)
   }
 
   function openRequestForm(item: InventoryItem) {
+    if (!canRequest) return
     setShowAddForm(false)
     setFeedback(null)
     setRequestingItemId(item.id)
@@ -81,6 +85,7 @@ export function EstoquePage({ user }: { user: User }) {
 
   function handleAddItem(e: React.FormEvent) {
     e.preventDefault()
+    if (!isCoord) return
     const quantity = Number.parseInt(addQuantity, 10)
     const toolName = addName.trim()
     const error = addItem({ name: toolName, category: addCategory, quantity }, user.name)
@@ -102,7 +107,7 @@ export function EstoquePage({ user }: { user: User }) {
 
   function handleRequestItem(e: React.FormEvent) {
     e.preventDefault()
-    if (!requestingItem) return
+    if (!canRequest || !requestingItem) return
 
     const quantity = Number.parseInt(requestQuantity, 10)
     const error = requestItem(requestingItem.id, quantity, user.name)
@@ -119,7 +124,22 @@ export function EstoquePage({ user }: { user: User }) {
     setRequestQuantity('1')
   }
 
+  function handleApproveLoan(loan: InventoryMovement) {
+    if (!isCoord) return
+    const error = approveLoan(loan.id, user.name)
+    if (error) {
+      setFeedback({ type: 'error', message: error })
+      return
+    }
+
+    setFeedback({
+      type: 'success',
+      message: `Retirada de ${loan.itemName} para ${loan.actor} aprovada.`,
+    })
+  }
+
   function handleReturnLoan(loan: InventoryMovement) {
+    if (!isCoord) return
     const error = returnLoan(loan.id, user.name)
     if (error) {
       setFeedback({ type: 'error', message: error })
@@ -400,21 +420,38 @@ export function EstoquePage({ user }: { user: User }) {
                     Solicitado por {loan.actor} em {formatDateTime(loan.createdAt)}
                   </p>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                   <Badge tone="warning">Em andamento</Badge>
+                  {loan.approvedBy && <Badge tone="success">Aprovada por {loan.approvedBy}</Badge>}
                   {isCoord ? (
-                    <button
-                      onClick={() => handleReturnLoan(loan)}
-                      aria-label={`Registrar devolução de ${loan.itemName} para ${loan.actor}`}
-                      className="px-3 py-1.5 text-xs font-medium"
-                      style={{
-                        background: 'var(--secondary)',
-                        color: 'var(--secondary-foreground)',
-                        borderRadius: 'var(--radius)',
-                      }}
-                    >
-                      Registrar devolução
-                    </button>
+                    <>
+                      {!loan.approvedBy && (
+                        <button
+                          onClick={() => handleApproveLoan(loan)}
+                          aria-label={`Aprovar retirada de ${loan.itemName} para ${loan.actor}`}
+                          className="px-3 py-1.5 text-xs font-medium"
+                          style={{
+                            background: 'var(--primary)',
+                            color: 'var(--primary-foreground)',
+                            borderRadius: 'var(--radius)',
+                          }}
+                        >
+                          Aprovar retirada
+                        </button>
+                      )}
+                      <button
+                        onClick={() => handleReturnLoan(loan)}
+                        aria-label={`Registrar devolução de ${loan.itemName} para ${loan.actor}`}
+                        className="px-3 py-1.5 text-xs font-medium"
+                        style={{
+                          background: 'var(--secondary)',
+                          color: 'var(--secondary-foreground)',
+                          borderRadius: 'var(--radius)',
+                        }}
+                      >
+                        Registrar devolução
+                      </button>
+                    </>
                   ) : (
                     <span className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
                       A devolução é registrada pelo coordenador.

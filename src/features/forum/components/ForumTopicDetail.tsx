@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type React from 'react'
 import type { ForumTopic, User } from '@/shared/types'
 import { formatDateTime } from '@/shared/utils'
-import { Card, FeedbackBanner, FormField, TextareaInput } from '@/shared/components'
+import { Badge, Card, FeedbackBanner, FormField, TextareaInput } from '@/shared/components'
 import { ForumCategoryBadge } from './ForumCategoryBadge'
 import { ForumImageField } from './ForumImageField'
 import { ForumPhoto } from './ForumPhoto'
@@ -17,11 +17,17 @@ export function ForumTopicDetail({
   user,
   onBack,
   onReply,
+  onTogglePin,
+  onDeleteTopic,
+  onDeleteReply,
 }: {
   topic: ForumTopic
   user: User
   onBack: () => void
   onReply: (message: string, imageDataUrl?: string | null) => string | null
+  onTogglePin?: (topicId: number) => void
+  onDeleteTopic?: (topicId: number) => void
+  onDeleteReply?: (topicId: number, replyId: number) => string | null
 }) {
   const [reply, setReply] = useState('')
   const [replyImageDataUrl, setReplyImageDataUrl] = useState<string | null>(null)
@@ -50,6 +56,16 @@ export function ForumTopicDetail({
     setFeedback({ type: 'success', message: 'Resposta publicada no tópico.' })
   }
 
+  function handleDeleteReply(replyId: number) {
+    if (!onDeleteReply) return
+    const error = onDeleteReply(topic.id, replyId)
+    if (error) {
+      setFeedback({ type: 'error', message: error })
+      return
+    }
+    setFeedback({ type: 'success', message: 'Resposta removida pelo coordenador.' })
+  }
+
   return (
     <section aria-label={`Tópico ${topic.title}`}>
       <button
@@ -61,11 +77,38 @@ export function ForumTopicDetail({
       </button>
 
       <Card as="article" className="p-5 mb-6">
-        <div className="flex flex-wrap items-center gap-2 mb-2">
-          <ForumCategoryBadge category={topic.category} />
-          <span className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
-            {topic.replies.length} {topic.replies.length === 1 ? 'resposta' : 'respostas'}
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <ForumCategoryBadge category={topic.category} />
+            {topic.pinned && <Badge tone="info">Fixado</Badge>}
+            <span className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
+              {topic.replies.length} {topic.replies.length === 1 ? 'resposta' : 'respostas'}
+            </span>
+          </div>
+          {(onTogglePin || onDeleteTopic) && (
+            <div className="flex flex-wrap items-center gap-3">
+              {onTogglePin && (
+                <button
+                  onClick={() => onTogglePin(topic.id)}
+                  aria-label={`${topic.pinned ? 'Desafixar' : 'Fixar'} tópico ${topic.title}`}
+                  className="text-xs font-medium"
+                  style={{ color: 'var(--primary)' }}
+                >
+                  {topic.pinned ? 'Desafixar tópico' : 'Fixar tópico'}
+                </button>
+              )}
+              {onDeleteTopic && (
+                <button
+                  onClick={() => onDeleteTopic(topic.id)}
+                  aria-label={`Remover tópico ${topic.title}`}
+                  className="text-xs font-medium"
+                  style={{ color: 'var(--accent)' }}
+                >
+                  Remover tópico
+                </button>
+              )}
+            </div>
+          )}
         </div>
         <h3
           ref={titleRef}
@@ -109,13 +152,25 @@ export function ForumTopicDetail({
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
                   <strong className="text-sm">{replyItem.author}</strong>
-                  <time
-                    dateTime={replyItem.createdAt}
-                    className="text-xs"
-                    style={{ color: 'var(--muted-foreground)' }}
-                  >
-                    {formatDateTime(replyItem.createdAt)}
-                  </time>
+                  <div className="flex items-center gap-3">
+                    <time
+                      dateTime={replyItem.createdAt}
+                      className="text-xs"
+                      style={{ color: 'var(--muted-foreground)' }}
+                    >
+                      {formatDateTime(replyItem.createdAt)}
+                    </time>
+                    {onDeleteReply && (
+                      <button
+                        onClick={() => handleDeleteReply(replyItem.id)}
+                        aria-label={`Remover resposta de ${replyItem.author}`}
+                        className="text-xs font-medium"
+                        style={{ color: 'var(--accent)' }}
+                      >
+                        Remover resposta
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <p className="text-sm whitespace-pre-line">{replyItem.message}</p>
                 {replyItem.imageDataUrl && (

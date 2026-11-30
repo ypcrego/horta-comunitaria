@@ -17,6 +17,7 @@ export interface ForumTopic {
   author: string
   imageDataUrl?: string
   createdAt: string
+  pinned?: boolean
   replies: ForumReply[]
 }
 

@@ -101,6 +101,36 @@ export function requestItem(
   }
 }
 
+export function approveLoan(
+  state: InventoryState,
+  loanId: number,
+  actor: string,
+  approvedAt: string = new Date().toISOString(),
+): InventoryOperationResult {
+  const loan = state.movements.find(
+    (movement) =>
+      movement.id === loanId && movement.type === 'retirada' && movement.status === 'ativa',
+  )
+  if (!loan) {
+    return { state, error: 'Retirada ativa não encontrada.' }
+  }
+  if (loan.approvedBy) {
+    return { state, error: 'Retirada já foi aprovada.' }
+  }
+
+  const approver = actor.trim() || 'Usuário não identificado'
+
+  return {
+    error: null,
+    state: {
+      items: state.items,
+      movements: state.movements.map((movement) =>
+        movement.id === loanId ? { ...movement, approvedBy: approver, approvedAt } : movement,
+      ),
+    },
+  }
+}
+
 export function returnLoan(
   state: InventoryState,
   loanId: number,

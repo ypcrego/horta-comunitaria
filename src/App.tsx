@@ -3,7 +3,7 @@ import type { User, Tab, Production, Event } from '@/shared/types'
 import { INITIAL_PRODUCTIONS, INITIAL_EVENTS } from '@/shared/constants'
 import { nextId } from '@/shared/utils'
 import { Sidebar } from '@/shared/components'
-import { LoginPage } from '@/features/auth'
+import { EquipePage, LoginPage, hasPermission } from '@/features/auth'
 import { Dashboard } from '@/features/dashboard'
 import { ProducaoPage } from '@/features/production'
 import { EstoquePage } from '@/features/inventory'
@@ -49,6 +49,9 @@ export default function App() {
         {activeTab === 'estoque' && <EstoquePage user={user} />}
         {activeTab === 'eventos' && <EventosPage user={user} events={events} onAdd={addEvent} />}
         {activeTab === 'forum' && <ForumPage user={user} />}
+        {activeTab === 'equipe' && hasPermission(user, 'users:manage') && (
+          <EquipePage user={user} onCurrentUserUpdated={setUser} />
+        )}
       </main>
     </div>
   )

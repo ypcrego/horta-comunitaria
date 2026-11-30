@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type React from 'react'
 import type { User } from '@/shared/types'
-import { MOCK_USERS } from '@/shared/constants'
+import { authenticateUser } from '../lib/users'
+import { loadUsersState } from '../lib/usersStorage'
 
 export function LoginPage({ onLogin }: { onLogin: (user: User) => void }) {
   const [email, setEmail] = useState('')
@@ -14,11 +15,11 @@ export function LoginPage({ onLogin }: { onLogin: (user: User) => void }) {
     setLoading(true)
     setError('')
     setTimeout(() => {
-      const match = MOCK_USERS.find((u) => u.email === email && u.password === password)
-      if (match) {
-        onLogin({ name: match.name, email: match.email, role: match.role })
+      const result = authenticateUser(loadUsersState(), email, password)
+      if (result.user) {
+        onLogin(result.user)
       } else {
-        setError('E-mail ou senha incorretos.')
+        setError(result.error ?? 'E-mail ou senha incorretos.')
       }
       setLoading(false)
     }, 600)

@@ -41,9 +41,11 @@ export function getTopicLastActivity(topic: ForumTopic): string {
 }
 
 export function sortTopicsByActivity(topics: ForumTopic[]): ForumTopic[] {
-  return [...topics].sort((first, second) =>
-    getTopicLastActivity(second).localeCompare(getTopicLastActivity(first)),
-  )
+  return [...topics].sort((first, second) => {
+    const pinnedDiff = Number(Boolean(second.pinned)) - Number(Boolean(first.pinned))
+    if (pinnedDiff !== 0) return pinnedDiff
+    return getTopicLastActivity(second).localeCompare(getTopicLastActivity(first))
+  })
 }
 
 export function filterTopics(
@@ -158,6 +160,62 @@ export function addReply(
       topics: state.topics.map((candidate) =>
         candidate.id === topicId
           ? { ...candidate, replies: [...candidate.replies, reply] }
+          : candidate,
+      ),
+    },
+  }
+}
+
+export function togglePinTopic(state: ForumState, topicId: number): ForumOperationResult {
+  const topic = state.topics.find((candidate) => candidate.id === topicId)
+  if (!topic) {
+    return { state, error: 'Tópico não encontrado.' }
+  }
+
+  return {
+    error: null,
+    state: {
+      topics: state.topics.map((candidate) =>
+        candidate.id === topicId ? { ...candidate, pinned: !candidate.pinned } : candidate,
+      ),
+    },
+  }
+}
+
+export function removeTopic(state: ForumState, topicId: number): ForumOperationResult {
+  const exists = state.topics.some((candidate) => candidate.id === topicId)
+  if (!exists) {
+    return { state, error: 'Tópico não encontrado.' }
+  }
+
+  return {
+    error: null,
+    state: {
+      topics: state.topics.filter((candidate) => candidate.id !== topicId),
+    },
+  }
+}
+
+export function removeReply(
+  state: ForumState,
+  topicId: number,
+  replyId: number,
+): ForumOperationResult {
+  const topic = state.topics.find((candidate) => candidate.id === topicId)
+  if (!topic) {
+    return { state, error: 'Tópico não encontrado.' }
+  }
+  const replyExists = topic.replies.some((reply) => reply.id === replyId)
+  if (!replyExists) {
+    return { state, error: 'Resposta não encontrada.' }
+  }
+
+  return {
+    error: null,
+    state: {
+      topics: state.topics.map((candidate) =>
+        candidate.id === topicId
+          ? { ...candidate, replies: candidate.replies.filter((reply) => reply.id !== replyId) }
           : candidate,
       ),
     },

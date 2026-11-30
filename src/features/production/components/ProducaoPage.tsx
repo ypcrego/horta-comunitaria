@@ -4,6 +4,7 @@ import type { Canteiro, PlantingRecordType, Production, User } from '@/shared/ty
 import { PRODUCTION_TYPES, TYPE_COLORS } from '@/shared/constants'
 import { today, formatDate } from '@/shared/utils'
 import { TypeBadge } from '@/shared/components'
+import { hasPermission } from '@/features/auth'
 import { useCanteiros } from '../hooks/useCanteiros'
 import {
   getCanteiroSectors,
@@ -49,7 +50,9 @@ export function ProducaoPage({
   const [showPlantingForm, setShowPlantingForm] = useState(false)
   const [plantingFeedback, setPlantingFeedback] = useState<Feedback | null>(null)
 
-  const isCoord = user.role === 'coordenador'
+  const canCreateProduction = hasPermission(user, 'production:create')
+  const canManageCanteiros = hasPermission(user, 'canteiros:manage')
+  const canCreatePlanting = hasPermission(user, 'planting:create')
 
   const totalKg = productions.reduce((s, p) => s + p.weightKg, 0)
   const byType: Record<string, number> = {}
@@ -62,6 +65,7 @@ export function ProducaoPage({
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (!canCreateProduction) return
     const kg = parseFloat(weight)
     if (isNaN(kg) || kg <= 0) return
     onAdd({ type, weightKg: kg, date: today(), registeredBy: user.name })
@@ -72,6 +76,7 @@ export function ProducaoPage({
   }
 
   function openPlantingForm() {
+    if (!canCreatePlanting) return
     if (showPlantingForm) {
       setShowPlantingForm(false)
       return
@@ -83,6 +88,7 @@ export function ProducaoPage({
   }
 
   function handlePlantingSubmit(input: NewPlantingRecordInput): string | null {
+    if (!canCreatePlanting) return 'Sem permissão para registrar atividades.'
     const error = registerRecord(input, user.name)
     if (error) return error
 
@@ -99,6 +105,7 @@ export function ProducaoPage({
   }
 
   function openNewCanteiroForm() {
+    if (!canManageCanteiros) return
     setEditingCanteiro(null)
     setCanteiroFeedback(null)
     setPlantingFeedback(null)
@@ -106,6 +113,7 @@ export function ProducaoPage({
   }
 
   function openEditCanteiroForm(canteiro: Canteiro) {
+    if (!canManageCanteiros) return
     setEditingCanteiro(canteiro)
     setCanteiroFeedback(null)
     setPlantingFeedback(null)
@@ -118,6 +126,7 @@ export function ProducaoPage({
   }
 
   function handleCanteiroSubmit(input: NewCanteiroInput): string | null {
+    if (!canManageCanteiros) return 'Acesso restrito ao coordenador.'
     const error = editingCanteiro ? updateCanteiro(editingCanteiro.id, input) : addCanteiro(input)
     if (error) return error
 
@@ -144,18 +153,20 @@ export function ProducaoPage({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button
-            onClick={openPlantingForm}
-            className="px-4 py-2.5 text-sm font-medium transition-opacity hover:opacity-90"
-            style={{
-              background: 'var(--primary)',
-              color: 'var(--primary-foreground)',
-              borderRadius: 'var(--radius)',
-            }}
-          >
-            + Novo plantio
-          </button>
-          {isCoord && (
+          {canCreatePlanting && (
+            <button
+              onClick={openPlantingForm}
+              className="px-4 py-2.5 text-sm font-medium transition-opacity hover:opacity-90"
+              style={{
+                background: 'var(--primary)',
+                color: 'var(--primary-foreground)',
+                borderRadius: 'var(--radius)',
+              }}
+            >
+              + Novo plantio
+            </button>
+          )}
+          {canCreateProduction && (
             <button
               onClick={() => setShowForm(!showForm)}
               className="px-4 py-2.5 text-sm font-medium transition-opacity hover:opacity-90"
@@ -172,7 +183,7 @@ export function ProducaoPage({
       </div>
 
       {/* Restricted notice for volunteers */}
-      {!isCoord && (
+      {!canCreateProduction && (
         <div
           className="mb-6 px-4 py-3 text-sm"
           style={{
@@ -230,7 +241,7 @@ export function ProducaoPage({
       <CanteiroMap
         canteiros={canteiros}
         records={records}
-        canManage={isCoord}
+        canManage={canManageCanteiros}
         onCreate={openNewCanteiroForm}
         onEdit={openEditCanteiroForm}
       >
@@ -272,7 +283,7 @@ export function ProducaoPage({
       )}
 
       {/* Production form */}
-      {showForm && isCoord && (
+      {showForm && canCreateProduction && (
         <div
           className="mb-6 p-5"
           style={{

@@ -3,6 +3,7 @@ import type { InventoryState } from '@/shared/types'
 import { LOCAL_STORAGE_SAVE_ERROR } from '@/shared/utils'
 import {
   addInventoryItem as addInventoryItemToState,
+  approveLoan as approveLoanInState,
   requestItem as requestItemInState,
   returnLoan as returnLoanInState,
   type NewInventoryItemInput,
@@ -27,6 +28,12 @@ export function useInventory() {
     return commit(result.state)
   }
 
+  function approveLoan(loanId: number, actor: string): string | null {
+    const result = approveLoanInState(stateRef.current, loanId, actor)
+    if (result.error) return result.error
+    return commit(result.state)
+  }
+
   function returnLoan(loanId: number, actor: string): string | null {
     const result = returnLoanInState(stateRef.current, loanId, actor)
     if (result.error) return result.error
@@ -43,6 +50,7 @@ export function useInventory() {
     items: state.items,
     movements: state.movements,
     requestItem,
+    approveLoan,
     returnLoan,
     addItem,
   }

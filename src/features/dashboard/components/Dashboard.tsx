@@ -1,6 +1,7 @@
 import type { User, Production, Event } from '@/shared/types'
 import { PLANTING_RECORD_TYPE_LABELS } from '@/shared/constants'
 import { today, formatDate } from '@/shared/utils'
+import { isCoordinator } from '@/features/auth'
 import { TypeBadge } from '@/shared/components'
 import { useCanteiros } from '@/features/production/hooks/useCanteiros'
 import { getCanteiroStats } from '@/features/production/lib/canteiros'
@@ -42,7 +43,7 @@ export function Dashboard({
           Bom dia, {user.name.split(' ')[0]}.
         </h2>
         <p className="text-sm" style={{ color: 'var(--muted-foreground)' }}>
-          {user.role === 'coordenador'
+          {isCoordinator(user)
             ? 'Você tem acesso completo ao sistema de gestão.'
             : 'Você está logado como voluntário — acesso de leitura.'}
         </p>
