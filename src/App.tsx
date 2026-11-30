@@ -47,9 +47,7 @@ export default function App() {
           <ProducaoPage user={user} productions={productions} onAdd={addProduction} />
         )}
         {activeTab === 'estoque' && <EstoquePage user={user} />}
-        {activeTab === 'eventos' && (
-          <EventosPage user={user} events={events} onAdd={addEvent} />
-        )}
+        {activeTab === 'eventos' && <EventosPage user={user} events={events} onAdd={addEvent} />}
         {activeTab === 'forum' && <ForumPage user={user} />}
       </main>
     </div>

@@ -90,7 +90,9 @@ describe('ForumPage', () => {
     })
     expect(within(topicCard).getByText('Mutirões')).toBeInTheDocument()
     expect(within(topicCard).getByText(/por Carlos Eduardo Lima/)).toBeInTheDocument()
-    expect(within(topicCard).getByText('Vamos nos encontrar no sábado pela manhã.')).toBeInTheDocument()
+    expect(
+      within(topicCard).getByText('Vamos nos encontrar no sábado pela manhã.'),
+    ).toBeInTheDocument()
     expect(screen.getAllByRole('article')[0]).toBe(topicCard)
 
     const stored = storedState()
@@ -104,9 +106,7 @@ describe('ForumPage', () => {
     cleanup()
     renderPage(volunteer)
 
-    expect(
-      screen.getByRole('button', { name: 'Oficina de compostagem' }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Oficina de compostagem' })).toBeInTheDocument()
   })
 
   it('exibe erro e não cria tópico quando a gravação falha', () => {
@@ -177,9 +177,7 @@ describe('ForumPage', () => {
     expect(within(detail).getAllByText(/\d{2}\/\d{2}\/\d{4}/).length).toBeGreaterThanOrEqual(2)
 
     const stored = storedState()
-    expect(
-      stored.topics.find((topic) => topic.id === 3)?.replies[0],
-    ).toMatchObject({
+    expect(stored.topics.find((topic) => topic.id === 3)?.replies[0]).toMatchObject({
       author: 'Ana Beatriz Costa',
       message: 'Posso cobrir a manhã de quinta-feira.',
     })

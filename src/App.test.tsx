@@ -48,7 +48,9 @@ describe('Caracterização do App (comportamento original)', () => {
       loginAs('voluntario@ufrn.br', 'senha123')
 
       expect(screen.getByText('Bom dia, Carlos.')).toBeInTheDocument()
-      expect(screen.getByText('Você está logado como voluntário — acesso de leitura.')).toBeInTheDocument()
+      expect(
+        screen.getByText('Você está logado como voluntário — acesso de leitura.'),
+      ).toBeInTheDocument()
       expect(screen.getByText('Carlos Eduardo Lima')).toBeInTheDocument()
       expect(screen.getByText('Voluntário(a)')).toBeInTheDocument()
     })
@@ -70,7 +72,9 @@ describe('Caracterização do App (comportamento original)', () => {
       fireEvent.click(screen.getByRole('button', { name: /produção/i }))
 
       expect(
-        screen.getByText(/você está visualizando os dados como voluntário\. o cadastro de novos registros é restrito ao coordenador\./i)
+        screen.getByText(
+          /você está visualizando os dados como voluntário\. o cadastro de novos registros é restrito ao coordenador\./i,
+        ),
       ).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: /\+ novo registro/i })).not.toBeInTheDocument()
     })
@@ -82,7 +86,9 @@ describe('Caracterização do App (comportamento original)', () => {
       fireEvent.click(screen.getByRole('button', { name: /eventos/i }))
 
       expect(
-        screen.getByText(/você está visualizando os eventos como voluntário\. o agendamento de novos eventos é restrito ao coordenador\./i)
+        screen.getByText(
+          /você está visualizando os eventos como voluntário\. o agendamento de novos eventos é restrito ao coordenador\./i,
+        ),
       ).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: /\+ novo evento/i })).not.toBeInTheDocument()
       expect(screen.getAllByText('somente leitura').length).toBeGreaterThan(0)
@@ -144,7 +150,9 @@ describe('Caracterização do App (comportamento original)', () => {
       const agendarBtn = screen.getByRole('button', { name: /agendar evento/i })
       fireEvent.click(agendarBtn)
 
-      expect(screen.getByText(/evento criado com sucesso e adicionado à lista de próximos eventos\./i)).toBeInTheDocument()
+      expect(
+        screen.getByText(/evento criado com sucesso e adicionado à lista de próximos eventos\./i),
+      ).toBeInTheDocument()
       expect(screen.getByText('Oficina de Compostagem Avançada')).toBeInTheDocument()
       expect(screen.getByText('10:30')).toBeInTheDocument()
       expect(screen.getByText('18 vagas')).toBeInTheDocument()

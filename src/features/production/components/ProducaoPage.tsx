@@ -35,13 +35,7 @@ export function ProducaoPage({
   productions: Production[]
   onAdd: (p: Omit<Production, 'id'>) => void
 }) {
-  const {
-    canteiros,
-    records,
-    registerRecord,
-    addCanteiro,
-    updateCanteiro,
-  } = useCanteiros()
+  const { canteiros, records, registerRecord, addCanteiro, updateCanteiro } = useCanteiros()
   const [showForm, setShowForm] = useState(false)
   const [type, setType] = useState(PRODUCTION_TYPES[0])
   const [weight, setWeight] = useState('')
@@ -63,7 +57,8 @@ export function ProducaoPage({
     byType[p.type] = (byType[p.type] ?? 0) + p.weightKg
   }
 
-  const filtered = filterType === 'Todos' ? productions : productions.filter((p) => p.type === filterType)
+  const filtered =
+    filterType === 'Todos' ? productions : productions.filter((p) => p.type === filterType)
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -123,9 +118,7 @@ export function ProducaoPage({
   }
 
   function handleCanteiroSubmit(input: NewCanteiroInput): string | null {
-    const error = editingCanteiro
-      ? updateCanteiro(editingCanteiro.id, input)
-      : addCanteiro(input)
+    const error = editingCanteiro ? updateCanteiro(editingCanteiro.id, input) : addCanteiro(input)
     if (error) return error
 
     setCanteiroFeedback({
@@ -189,8 +182,9 @@ export function ProducaoPage({
             color: '#7a5c00',
           }}
         >
-          Você está visualizando os dados como voluntário. O cadastro de novos registros é restrito ao coordenador.
-          O histórico de plantio, manejo e colheita dos canteiros está aberto a toda a equipe.
+          Você está visualizando os dados como voluntário. O cadastro de novos registros é restrito
+          ao coordenador. O histórico de plantio, manejo e colheita dos canteiros está aberto a toda
+          a equipe.
         </div>
       )}
 
@@ -292,7 +286,10 @@ export function ProducaoPage({
           </h3>
           <form onSubmit={handleSubmit} className="flex flex-wrap gap-4 items-end">
             <div className="flex-1 min-w-40">
-              <label className="block text-xs uppercase tracking-widest mb-1.5" style={{ color: 'var(--muted-foreground)' }}>
+              <label
+                className="block text-xs uppercase tracking-widest mb-1.5"
+                style={{ color: 'var(--muted-foreground)' }}
+              >
                 Tipo
               </label>
               <select
@@ -312,7 +309,10 @@ export function ProducaoPage({
               </select>
             </div>
             <div className="flex-1 min-w-40">
-              <label className="block text-xs uppercase tracking-widest mb-1.5" style={{ color: 'var(--muted-foreground)' }}>
+              <label
+                className="block text-xs uppercase tracking-widest mb-1.5"
+                style={{ color: 'var(--muted-foreground)' }}
+              >
                 Peso (kg)
               </label>
               <input
@@ -360,9 +360,16 @@ export function ProducaoPage({
       {/* Summary totals */}
       <div
         className="mb-6 p-5"
-        style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)' }}
+        style={{
+          background: 'var(--card)',
+          border: '1px solid var(--border)',
+          borderRadius: 'var(--radius)',
+        }}
       >
-        <p className="text-xs uppercase tracking-widest mb-3" style={{ color: 'var(--muted-foreground)' }}>
+        <p
+          className="text-xs uppercase tracking-widest mb-3"
+          style={{ color: 'var(--muted-foreground)' }}
+        >
           Total acumulado — {totalKg.toFixed(1)} kg
         </p>
         <div className="flex flex-wrap gap-4">
@@ -376,7 +383,10 @@ export function ProducaoPage({
           ))}
         </div>
         {/* Progress bar visual */}
-        <div className="mt-4 h-2 rounded-full overflow-hidden flex" style={{ background: 'var(--muted)' }}>
+        <div
+          className="mt-4 h-2 rounded-full overflow-hidden flex"
+          style={{ background: 'var(--muted)' }}
+        >
           {Object.entries(byType).map(([t, kg]) => (
             <div
               key={t}
@@ -392,9 +402,16 @@ export function ProducaoPage({
 
       {/* Table */}
       <div
-        style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)' }}
+        style={{
+          background: 'var(--card)',
+          border: '1px solid var(--border)',
+          borderRadius: 'var(--radius)',
+        }}
       >
-        <div className="flex items-center justify-between px-5 py-3 border-b" style={{ borderColor: 'var(--border)' }}>
+        <div
+          className="flex items-center justify-between px-5 py-3 border-b"
+          style={{ borderColor: 'var(--border)' }}
+        >
           <p className="text-sm font-medium">{filtered.length} registros</p>
           <select
             value={filterType}
@@ -430,13 +447,19 @@ export function ProducaoPage({
           <tbody>
             {[...filtered].reverse().map((p) => (
               <tr key={p.id} style={{ borderBottom: '1px solid var(--muted)' }}>
-                <td className="px-5 py-3" style={{ color: 'var(--muted-foreground)', fontVariantNumeric: 'tabular-nums' }}>
+                <td
+                  className="px-5 py-3"
+                  style={{ color: 'var(--muted-foreground)', fontVariantNumeric: 'tabular-nums' }}
+                >
                   {formatDate(p.date)}
                 </td>
                 <td className="px-5 py-3">
                   <TypeBadge type={p.type} />
                 </td>
-                <td className="px-5 py-3 font-medium" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                <td
+                  className="px-5 py-3 font-medium"
+                  style={{ fontVariantNumeric: 'tabular-nums' }}
+                >
                   {p.weightKg.toFixed(1)}
                 </td>
                 <td className="px-5 py-3 text-xs" style={{ color: 'var(--muted-foreground)' }}>
@@ -446,7 +469,11 @@ export function ProducaoPage({
             ))}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={4} className="px-5 py-8 text-center text-sm" style={{ color: 'var(--muted-foreground)' }}>
+                <td
+                  colSpan={4}
+                  className="px-5 py-8 text-center text-sm"
+                  style={{ color: 'var(--muted-foreground)' }}
+                >
                   Nenhum registro encontrado.
                 </td>
               </tr>

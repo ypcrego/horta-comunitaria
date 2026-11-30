@@ -246,7 +246,8 @@ export function PlantingRecordForm({
 
         <div className="flex flex-wrap items-center justify-between gap-3 mt-4">
           <p className="text-sm" style={{ color: 'var(--muted-foreground)' }}>
-            Responsável: <strong style={{ color: 'var(--foreground)' }}>{defaultResponsible}</strong>
+            Responsável:{' '}
+            <strong style={{ color: 'var(--foreground)' }}>{defaultResponsible}</strong>
           </p>
           <div className="flex gap-2">
             <button

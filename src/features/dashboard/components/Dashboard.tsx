@@ -19,7 +19,9 @@ export function Dashboard({
   const lastRecord = records[records.length - 1] ?? null
 
   const totalKg = productions.reduce((s, p) => s + p.weightKg, 0)
-  const compostKg = productions.filter((p) => p.type === 'Composto').reduce((s, p) => s + p.weightKg, 0)
+  const compostKg = productions
+    .filter((p) => p.type === 'Composto')
+    .reduce((s, p) => s + p.weightKg, 0)
   const foodKg = totalKg - compostKg
   const upcoming = events.filter((e) => e.date >= today()).length
 
@@ -46,7 +48,10 @@ export function Dashboard({
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 mb-8" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
+      <div
+        className="grid grid-cols-2 gap-4 mb-8"
+        style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}
+      >
         {stats.map((s, i) => (
           <div
             key={i}
@@ -57,7 +62,10 @@ export function Dashboard({
               borderRadius: 'var(--radius)',
             }}
           >
-            <p className="text-xs uppercase tracking-widest mb-2" style={{ color: 'var(--muted-foreground)' }}>
+            <p
+              className="text-xs uppercase tracking-widest mb-2"
+              style={{ color: 'var(--muted-foreground)' }}
+            >
               {s.label}
             </p>
             <p
@@ -76,7 +84,11 @@ export function Dashboard({
       {/* Canteiros */}
       <div
         className="mb-6 p-5"
-        style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)' }}
+        style={{
+          background: 'var(--card)',
+          border: '1px solid var(--border)',
+          borderRadius: 'var(--radius)',
+        }}
       >
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <h3
@@ -95,7 +107,10 @@ export function Dashboard({
           style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))' }}
         >
           <div>
-            <p className="text-xs uppercase tracking-widest mb-1" style={{ color: 'var(--muted-foreground)' }}>
+            <p
+              className="text-xs uppercase tracking-widest mb-1"
+              style={{ color: 'var(--muted-foreground)' }}
+            >
               Em cultivo
             </p>
             <p
@@ -107,7 +122,10 @@ export function Dashboard({
             </p>
           </div>
           <div>
-            <p className="text-xs uppercase tracking-widest mb-1" style={{ color: 'var(--muted-foreground)' }}>
+            <p
+              className="text-xs uppercase tracking-widest mb-1"
+              style={{ color: 'var(--muted-foreground)' }}
+            >
               Em preparo/descanso
             </p>
             <p
@@ -119,7 +137,10 @@ export function Dashboard({
             </p>
           </div>
           <div>
-            <p className="text-xs uppercase tracking-widest mb-1" style={{ color: 'var(--muted-foreground)' }}>
+            <p
+              className="text-xs uppercase tracking-widest mb-1"
+              style={{ color: 'var(--muted-foreground)' }}
+            >
               Registros no histórico
             </p>
             <p
@@ -146,7 +167,11 @@ export function Dashboard({
       {/* Recent productions */}
       <div
         className="mb-6 p-5"
-        style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)' }}
+        style={{
+          background: 'var(--card)',
+          border: '1px solid var(--border)',
+          borderRadius: 'var(--radius)',
+        }}
       >
         <h3
           className="text-base mb-4"
@@ -169,19 +194,25 @@ export function Dashboard({
             </tr>
           </thead>
           <tbody>
-            {productions.slice(-5).reverse().map((p) => (
-              <tr key={p.id} style={{ borderBottom: '1px solid var(--muted)' }}>
-                <td className="py-2.5" style={{ color: 'var(--muted-foreground)', fontVariantNumeric: 'tabular-nums' }}>
-                  {formatDate(p.date)}
-                </td>
-                <td className="py-2.5">
-                  <TypeBadge type={p.type} />
-                </td>
-                <td className="py-2.5 font-medium" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                  {p.weightKg.toFixed(1)}
-                </td>
-              </tr>
-            ))}
+            {productions
+              .slice(-5)
+              .reverse()
+              .map((p) => (
+                <tr key={p.id} style={{ borderBottom: '1px solid var(--muted)' }}>
+                  <td
+                    className="py-2.5"
+                    style={{ color: 'var(--muted-foreground)', fontVariantNumeric: 'tabular-nums' }}
+                  >
+                    {formatDate(p.date)}
+                  </td>
+                  <td className="py-2.5">
+                    <TypeBadge type={p.type} />
+                  </td>
+                  <td className="py-2.5 font-medium" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                    {p.weightKg.toFixed(1)}
+                  </td>
+                </tr>
+              ))}
           </tbody>
         </table>
       </div>
@@ -189,7 +220,11 @@ export function Dashboard({
       {/* Upcoming events */}
       <div
         className="p-5"
-        style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)' }}
+        style={{
+          background: 'var(--card)',
+          border: '1px solid var(--border)',
+          borderRadius: 'var(--radius)',
+        }}
       >
         <h3
           className="text-base mb-4"
@@ -221,9 +256,14 @@ export function Dashboard({
                     }}
                   >
                     <p className="text-xs uppercase tracking-wide opacity-70">
-                      {new Date(ev.date + 'T00:00:00').toLocaleDateString('pt-BR', { month: 'short' })}
+                      {new Date(ev.date + 'T00:00:00').toLocaleDateString('pt-BR', {
+                        month: 'short',
+                      })}
                     </p>
-                    <p className="text-xl font-semibold leading-tight" style={{ fontFamily: 'Fraunces, serif' }}>
+                    <p
+                      className="text-xl font-semibold leading-tight"
+                      style={{ fontFamily: 'Fraunces, serif' }}
+                    >
                       {ev.date.split('-')[2]}
                     </p>
                   </div>

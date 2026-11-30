@@ -87,8 +87,7 @@ export function ForumTopicForm({
 
         <div className="flex flex-wrap items-center justify-between gap-3 mt-4">
           <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
-            Publicando como{' '}
-            <strong style={{ color: 'var(--foreground)' }}>{userName}</strong>
+            Publicando como <strong style={{ color: 'var(--foreground)' }}>{userName}</strong>
           </p>
           <div className="flex gap-2">
             <button

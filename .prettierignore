@@ -1,0 +1,7 @@
+AGENTS.md
+.figma
+dist
+node_modules
+pnpm-lock.yaml
+Dockerfile
+nginx.conf

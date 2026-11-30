@@ -53,8 +53,16 @@ export function EstoquePage({ user }: { user: User }) {
 
   const stats = [
     { label: 'Itens cadastrados', value: String(items.length), sub: 'tipos de ferramentas' },
-    { label: 'Unidades disponíveis', value: String(availableUnits), sub: `de ${totalUnits} no total` },
-    { label: 'Unidades em uso', value: String(inUseUnits), sub: `${itemsInUse} item(ns) solicitado(s)` },
+    {
+      label: 'Unidades disponíveis',
+      value: String(availableUnits),
+      sub: `de ${totalUnits} no total`,
+    },
+    {
+      label: 'Unidades em uso',
+      value: String(inUseUnits),
+      sub: `${itemsInUse} item(ns) solicitado(s)`,
+    },
     { label: 'Retiradas ativas', value: String(activeLoans.length), sub: 'aguardando devolução' },
   ]
 
@@ -233,7 +241,8 @@ export function EstoquePage({ user }: { user: User }) {
             Retirar: {requestingItem.name}
           </h3>
           <p className="text-xs mb-4" style={{ color: 'var(--muted-foreground)' }}>
-            Disponível: {requestingItem.availableQuantity} de {requestingItem.totalQuantity} unidades.
+            Disponível: {requestingItem.availableQuantity} de {requestingItem.totalQuantity}{' '}
+            unidades.
           </p>
           <form onSubmit={handleRequestItem} className="flex flex-wrap gap-4 items-end">
             <FormField htmlFor="request-quantity" label="Quantidade" className="w-32">
@@ -295,12 +304,7 @@ export function EstoquePage({ user }: { user: User }) {
           const inUse = itemLoans.reduce((total, loan) => total + loan.quantity, 0)
 
           return (
-            <Card
-              as="article"
-              key={item.id}
-              aria-label={`Ferramenta ${item.name}`}
-              className="p-5"
-            >
+            <Card as="article" key={item.id} aria-label={`Ferramenta ${item.name}`} className="p-5">
               <div className="flex items-start justify-between gap-3 mb-4">
                 <div>
                   <h3 className="text-base" style={{ fontFamily: 'Fraunces, serif' }}>
@@ -310,10 +314,7 @@ export function EstoquePage({ user }: { user: User }) {
                     {item.category}
                   </p>
                 </div>
-                <Badge
-                  tone={status === 'disponivel' ? 'success' : 'warning'}
-                  className="shrink-0"
-                >
+                <Badge tone={status === 'disponivel' ? 'success' : 'warning'} className="shrink-0">
                   {INVENTORY_STATUS_LABELS[status]}
                 </Badge>
               </div>
@@ -388,7 +389,10 @@ export function EstoquePage({ user }: { user: User }) {
                 <div>
                   <p className="text-sm font-medium">
                     {loan.itemName}{' '}
-                    <span className="text-xs font-normal" style={{ color: 'var(--muted-foreground)' }}>
+                    <span
+                      className="text-xs font-normal"
+                      style={{ color: 'var(--muted-foreground)' }}
+                    >
                       ({quantityLabel(loan.quantity)})
                     </span>
                   </p>
@@ -437,15 +441,17 @@ export function EstoquePage({ user }: { user: User }) {
           <table className="w-full text-sm">
             <thead>
               <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                {['Data/hora', 'Movimentação', 'Ferramenta', 'Qtd.', 'Responsável'].map((header) => (
-                  <th
-                    key={header}
-                    className="text-left px-5 py-3 text-xs uppercase tracking-widest font-medium"
-                    style={{ color: 'var(--muted-foreground)' }}
-                  >
-                    {header}
-                  </th>
-                ))}
+                {['Data/hora', 'Movimentação', 'Ferramenta', 'Qtd.', 'Responsável'].map(
+                  (header) => (
+                    <th
+                      key={header}
+                      className="text-left px-5 py-3 text-xs uppercase tracking-widest font-medium"
+                      style={{ color: 'var(--muted-foreground)' }}
+                    >
+                      {header}
+                    </th>
+                  ),
+                )}
               </tr>
             </thead>
             <tbody>
@@ -459,7 +465,10 @@ export function EstoquePage({ user }: { user: User }) {
                   </td>
                   <td className="px-5 py-3">{INVENTORY_MOVEMENT_LABELS[movement.type]}</td>
                   <td className="px-5 py-3">{movement.itemName}</td>
-                  <td className="px-5 py-3 font-medium" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                  <td
+                    className="px-5 py-3 font-medium"
+                    style={{ fontVariantNumeric: 'tabular-nums' }}
+                  >
                     {movement.quantity}
                   </td>
                   <td className="px-5 py-3 text-xs" style={{ color: 'var(--muted-foreground)' }}>
