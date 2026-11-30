@@ -235,12 +235,16 @@ describe('Caracterização do App (comportamento original)', () => {
       )
       expect(screen.getByRole('status')).toHaveTextContent('Tópico fixado no topo do fórum.')
 
-      fireEvent.click(screen.getByRole('button', { name: 'Mutirão de limpeza e preparo dos canteiros' }))
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Mutirão de limpeza e preparo dos canteiros' }),
+      )
       const detail = screen.getByRole('region', {
         name: 'Tópico Mutirão de limpeza e preparo dos canteiros',
       })
       expect(
-        within(detail).getByRole('button', { name: 'Remover tópico Mutirão de limpeza e preparo dos canteiros' }),
+        within(detail).getByRole('button', {
+          name: 'Remover tópico Mutirão de limpeza e preparo dos canteiros',
+        }),
       ).toBeInTheDocument()
       fireEvent.click(
         within(detail).getByRole('button', { name: 'Remover resposta de Carlos Eduardo Lima' }),
@@ -284,13 +288,19 @@ describe('Caracterização do App (comportamento original)', () => {
       expect(screen.queryByRole('button', { name: /fixar tópico/i })).not.toBeInTheDocument()
       expect(screen.queryByRole('button', { name: /remover tópico/i })).not.toBeInTheDocument()
 
-      fireEvent.click(screen.getByRole('button', { name: 'Mutirão de limpeza e preparo dos canteiros' }))
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Mutirão de limpeza e preparo dos canteiros' }),
+      )
       const detail = screen.getByRole('region', {
         name: 'Tópico Mutirão de limpeza e preparo dos canteiros',
       })
       expect(within(detail).getByRole('button', { name: 'Enviar resposta' })).toBeInTheDocument()
-      expect(within(detail).queryByRole('button', { name: /remover resposta/i })).not.toBeInTheDocument()
-      expect(within(detail).queryByRole('button', { name: /remover tópico/i })).not.toBeInTheDocument()
+      expect(
+        within(detail).queryByRole('button', { name: /remover resposta/i }),
+      ).not.toBeInTheDocument()
+      expect(
+        within(detail).queryByRole('button', { name: /remover tópico/i }),
+      ).not.toBeInTheDocument()
     })
 
     it('permite ao Coordenador criar usuário com permissões personalizadas e aplicá-las no login', () => {
@@ -298,7 +308,9 @@ describe('Caracterização do App (comportamento original)', () => {
       loginAs('coordenador@ufrn.br', 'senha123')
 
       fireEvent.click(screen.getByRole('button', { name: /equipe/i }))
-      expect(screen.getByRole('heading', { level: 2, name: 'Equipe e Permissões' })).toBeInTheDocument()
+      expect(
+        screen.getByRole('heading', { level: 2, name: 'Equipe e Permissões' }),
+      ).toBeInTheDocument()
 
       fireEvent.click(screen.getByRole('button', { name: '+ Novo usuário' }))
       fireEvent.change(screen.getByLabelText('Nome completo'), {

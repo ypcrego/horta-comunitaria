@@ -77,7 +77,9 @@ describe('gerenciamento de usuários e permissões', () => {
       ['planting:create'],
       'coordenador@ufrn.br',
     )
-    expect(selfLock.error).toBe('Você não pode remover sua própria permissão de gerenciar usuários.')
+    expect(selfLock.error).toBe(
+      'Você não pode remover sua própria permissão de gerenciar usuários.',
+    )
 
     const selfDeactivate = toggleUserActive(initial, 1, 'coordenador@ufrn.br')
     expect(selfDeactivate.error).toBe('Você não pode desativar seu próprio usuário.')

@@ -180,7 +180,11 @@ export function Sidebar({
           <p className="text-xs font-semibold truncate" style={{ color: '#f4ede0' }}>
             {user.name}
           </p>
-          <p data-testid="sidebar-user-role" className="text-xs truncate" style={{ color: '#7aad8a' }}>
+          <p
+            data-testid="sidebar-user-role"
+            className="text-xs truncate"
+            style={{ color: '#7aad8a' }}
+          >
             {getRoleLabel(user.role)}
           </p>
         </div>

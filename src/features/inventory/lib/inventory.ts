@@ -108,7 +108,8 @@ export function approveLoan(
   approvedAt: string = new Date().toISOString(),
 ): InventoryOperationResult {
   const loan = state.movements.find(
-    (movement) => movement.id === loanId && movement.type === 'retirada' && movement.status === 'ativa',
+    (movement) =>
+      movement.id === loanId && movement.type === 'retirada' && movement.status === 'ativa',
   )
   if (!loan) {
     return { state, error: 'Retirada ativa não encontrada.' }

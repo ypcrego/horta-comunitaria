@@ -27,7 +27,11 @@ export const PERMISSION_DEFINITIONS: readonly {
   label: string
   group: string
 }[] = [
-  { id: 'planting:create', label: 'Registrar plantio, manejo e colheita', group: 'Produção e Canteiros' },
+  {
+    id: 'planting:create',
+    label: 'Registrar plantio, manejo e colheita',
+    group: 'Produção e Canteiros',
+  },
   { id: 'canteiros:manage', label: 'Criar e editar canteiros', group: 'Produção e Canteiros' },
   { id: 'production:create', label: 'Cadastrar produção em kg', group: 'Produção e Canteiros' },
   { id: 'inventory:request', label: 'Solicitar retirada de ferramentas', group: 'Estoque' },
@@ -38,7 +42,11 @@ export const PERMISSION_DEFINITIONS: readonly {
   },
   { id: 'events:create', label: 'Agendar novos eventos', group: 'Eventos' },
   { id: 'forum:participate', label: 'Publicar tópicos e responder no fórum', group: 'Fórum' },
-  { id: 'forum:moderate', label: 'Moderar fórum (fixar e remover tópicos/respostas)', group: 'Fórum' },
+  {
+    id: 'forum:moderate',
+    label: 'Moderar fórum (fixar e remover tópicos/respostas)',
+    group: 'Fórum',
+  },
   { id: 'users:manage', label: 'Gerenciar usuários e permissões', group: 'Equipe' },
 ]
 

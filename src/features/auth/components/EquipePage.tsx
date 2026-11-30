@@ -99,7 +99,9 @@ export function EquipePage({
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [role, setRole] = useState<Role>('voluntario')
-  const [newPermissions, setNewPermissions] = useState<Permission[]>([...ROLE_PERMISSIONS.voluntario])
+  const [newPermissions, setNewPermissions] = useState<Permission[]>([
+    ...ROLE_PERMISSIONS.voluntario,
+  ])
 
   const [editingUserId, setEditingUserId] = useState<number | null>(null)
   const [editRole, setEditRole] = useState<Role>('voluntario')
@@ -415,7 +417,10 @@ export function EquipePage({
               </div>
 
               {isEditing && (
-                <div className="mt-5 pt-4 space-y-4" style={{ borderTop: '1px solid var(--border)' }}>
+                <div
+                  className="mt-5 pt-4 space-y-4"
+                  style={{ borderTop: '1px solid var(--border)' }}
+                >
                   <div className="flex flex-wrap items-end justify-between gap-3">
                     <FormField
                       htmlFor={`edit-role-${member.id}`}

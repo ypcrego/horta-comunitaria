@@ -422,9 +422,7 @@ export function EstoquePage({ user }: { user: User }) {
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
                   <Badge tone="warning">Em andamento</Badge>
-                  {loan.approvedBy && (
-                    <Badge tone="success">Aprovada por {loan.approvedBy}</Badge>
-                  )}
+                  {loan.approvedBy && <Badge tone="success">Aprovada por {loan.approvedBy}</Badge>}
                   {isCoord ? (
                     <>
                       {!loan.approvedBy && (

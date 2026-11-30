@@ -64,9 +64,15 @@ describe('EquipePage', () => {
     const marianaCard = screen.getByRole('article', { name: 'Usuário Mariana Souza' })
     expect(within(marianaCard).getByText('4 permissões ativas')).toBeInTheDocument()
 
-    fireEvent.click(within(marianaCard).getByRole('button', { name: 'Editar permissões de Mariana Souza' }))
-    fireEvent.click(within(marianaCard).getByLabelText('Moderar fórum (fixar e remover tópicos/respostas)'))
-    fireEvent.click(within(marianaCard).getByRole('button', { name: 'Salvar permissões de Mariana Souza' }))
+    fireEvent.click(
+      within(marianaCard).getByRole('button', { name: 'Editar permissões de Mariana Souza' }),
+    )
+    fireEvent.click(
+      within(marianaCard).getByLabelText('Moderar fórum (fixar e remover tópicos/respostas)'),
+    )
+    fireEvent.click(
+      within(marianaCard).getByRole('button', { name: 'Salvar permissões de Mariana Souza' }),
+    )
 
     expect(screen.getByRole('status')).toHaveTextContent('Permissões de Mariana Souza atualizadas.')
     expect(within(marianaCard).getByText('5 permissões ativas')).toBeInTheDocument()

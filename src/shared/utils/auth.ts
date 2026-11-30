@@ -7,7 +7,9 @@ export function isCoordinator(user: Pick<User, 'role'>): boolean {
 }
 
 /** Retorna a lista efetiva de permissões do usuário. */
-export function getUserPermissions(user: Pick<User, 'role' | 'permissions'>): readonly Permission[] {
+export function getUserPermissions(
+  user: Pick<User, 'role' | 'permissions'>,
+): readonly Permission[] {
   return user.permissions ?? ROLE_PERMISSIONS[user.role]
 }
 
