@@ -33,6 +33,7 @@ describe('tópicos do fórum', () => {
         title: '  Oficina de compostagem  ',
         category: 'Mutirões',
         message: '  Vamos nos encontrar no sábado pela manhã.  ',
+        imageDataUrl: 'data:image/png;base64,Zm90bw==',
       },
       'Carlos Eduardo Lima',
       CREATED_AT,
@@ -46,6 +47,7 @@ describe('tópicos do fórum', () => {
       category: 'Mutirões',
       message: 'Vamos nos encontrar no sábado pela manhã.',
       author: 'Carlos Eduardo Lima',
+      imageDataUrl: 'data:image/png;base64,Zm90bw==',
       createdAt: CREATED_AT,
       replies: [],
     })
@@ -106,6 +108,7 @@ describe('respostas do fórum', () => {
       '  Posso cobrir a manhã de quinta.  ',
       'Carlos Eduardo Lima',
       REPLIED_AT,
+      'data:image/png;base64,cmVzcG9zdGE=',
     )
 
     expect(result.error).toBeNull()
@@ -115,6 +118,7 @@ describe('respostas do fórum', () => {
         topicId: 3,
         author: 'Carlos Eduardo Lima',
         message: 'Posso cobrir a manhã de quinta.',
+        imageDataUrl: 'data:image/png;base64,cmVzcG9zdGE=',
         createdAt: REPLIED_AT,
       },
     ])

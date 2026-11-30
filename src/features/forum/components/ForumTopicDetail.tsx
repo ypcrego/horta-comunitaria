@@ -4,6 +4,8 @@ import type { ForumTopic, User } from '@/shared/types'
 import { formatDateTime } from '@/shared/utils'
 import { Card, FeedbackBanner, FormField, TextareaInput } from '@/shared/components'
 import { ForumCategoryBadge } from './ForumCategoryBadge'
+import { ForumImageField } from './ForumImageField'
+import { ForumPhoto } from './ForumPhoto'
 
 type Feedback = {
   type: 'success' | 'error'
@@ -19,9 +21,11 @@ export function ForumTopicDetail({
   topic: ForumTopic
   user: User
   onBack: () => void
-  onReply: (message: string) => string | null
+  onReply: (message: string, imageDataUrl?: string | null) => string | null
 }) {
   const [reply, setReply] = useState('')
+  const [replyImageDataUrl, setReplyImageDataUrl] = useState<string | null>(null)
+  const [imageProcessing, setImageProcessing] = useState(false)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const titleRef = useRef<HTMLHeadingElement>(null)
   const replies = [...topic.replies].sort((first, second) =>
@@ -34,13 +38,15 @@ export function ForumTopicDetail({
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    const error = onReply(reply)
+    if (imageProcessing) return
+    const error = onReply(reply, replyImageDataUrl)
     if (error) {
       setFeedback({ type: 'error', message: error })
       return
     }
 
     setReply('')
+    setReplyImageDataUrl(null)
     setFeedback({ type: 'success', message: 'Resposta publicada no tópico.' })
   }
 
@@ -70,6 +76,14 @@ export function ForumTopicDetail({
           {topic.title}
         </h3>
         <p className="text-sm whitespace-pre-line mb-4">{topic.message}</p>
+        {topic.imageDataUrl && (
+          <ForumPhoto
+            src={topic.imageDataUrl}
+            alt={`Foto do tópico ${topic.title}`}
+            variant="full"
+            className="mb-4"
+          />
+        )}
         <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
           Criado por <strong style={{ color: 'var(--foreground)' }}>{topic.author}</strong> em{' '}
           {formatDateTime(topic.createdAt)}
@@ -104,6 +118,13 @@ export function ForumTopicDetail({
                   </time>
                 </div>
                 <p className="text-sm whitespace-pre-line">{replyItem.message}</p>
+                {replyItem.imageDataUrl && (
+                  <ForumPhoto
+                    src={replyItem.imageDataUrl}
+                    alt={`Foto da resposta de ${replyItem.author}`}
+                    className="mt-2"
+                  />
+                )}
               </li>
             ))}
           </ol>
@@ -127,13 +148,21 @@ export function ForumTopicDetail({
               className="resize-y"
             />
           </FormField>
+          <ForumImageField
+            id="forum-reply-image"
+            value={replyImageDataUrl}
+            onChange={setReplyImageDataUrl}
+            onProcessingChange={setImageProcessing}
+            className="mt-3"
+          />
           <div className="flex flex-wrap items-center justify-between gap-3 mt-3">
             <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
               Respondendo como <strong style={{ color: 'var(--foreground)' }}>{user.name}</strong>
             </p>
             <button
               type="submit"
-              className="px-4 py-2.5 text-sm font-medium"
+              disabled={imageProcessing}
+              className="px-4 py-2.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
               style={{
                 background: 'var(--primary)',
                 color: 'var(--primary-foreground)',

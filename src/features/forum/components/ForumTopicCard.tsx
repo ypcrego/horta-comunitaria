@@ -3,6 +3,7 @@ import { formatDateTime } from '@/shared/utils'
 import { Card } from '@/shared/components'
 import { getTopicLastActivity } from '../lib/forum'
 import { ForumCategoryBadge } from './ForumCategoryBadge'
+import { ForumPhoto } from './ForumPhoto'
 
 export function ForumTopicCard({
   topic,
@@ -35,6 +36,14 @@ export function ForumTopicCard({
       >
         {topic.message}
       </p>
+
+      {topic.imageDataUrl && (
+        <ForumPhoto
+          src={topic.imageDataUrl}
+          alt={`Foto do tópico ${topic.title}`}
+          className="mt-3"
+        />
+      )}
 
       <div
         className="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-xs"

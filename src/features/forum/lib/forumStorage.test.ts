@@ -5,6 +5,8 @@ import { clearForumState, isForumState, loadForumState, saveForumState } from '.
 
 const CREATED_AT = '2026-11-25T12:00:00.000Z'
 const REPLIED_AT = '2026-11-26T09:30:00.000Z'
+const TOPIC_IMAGE = 'data:image/png;base64,dG9waWNv'
+const REPLY_IMAGE = 'data:image/png;base64,cmVzcG9zdGE='
 
 describe('persistência do fórum em localStorage', () => {
   beforeEach(() => {
@@ -19,6 +21,7 @@ describe('persistência do fórum em localStorage', () => {
         title: 'Oficina de compostagem',
         category: 'Mutirões',
         message: 'Encontro no sábado pela manhã.',
+        imageDataUrl: TOPIC_IMAGE,
       },
       'Carlos Eduardo Lima',
       CREATED_AT,
@@ -30,6 +33,7 @@ describe('persistência do fórum em localStorage', () => {
       'Vou participar.',
       'Ana Beatriz Costa',
       REPLIED_AT,
+      REPLY_IMAGE,
     )
 
     expect(saveForumState(replied.state)).toBe(true)
@@ -40,11 +44,13 @@ describe('persistência do fórum em localStorage', () => {
       title: 'Oficina de compostagem',
       category: 'Mutirões',
       author: 'Carlos Eduardo Lima',
+      imageDataUrl: TOPIC_IMAGE,
     })
     expect(topic?.replies).toHaveLength(1)
     expect(topic?.replies[0]).toMatchObject({
       author: 'Ana Beatriz Costa',
       message: 'Vou participar.',
+      imageDataUrl: REPLY_IMAGE,
       createdAt: REPLIED_AT,
     })
   })
@@ -66,6 +72,17 @@ describe('persistência do fórum em localStorage', () => {
 
   it('ignora um estado com formato inesperado', () => {
     const invalidState = { topics: [{ id: 'x' }] }
+    window.localStorage.setItem(FORUM_STORAGE_KEY, JSON.stringify(invalidState))
+
+    expect(isForumState(invalidState)).toBe(false)
+    expect(loadForumState().topics).toHaveLength(INITIAL_FORUM_TOPICS.length)
+  })
+
+  it('rejeita anexos de imagem com formato inválido', () => {
+    const state = createInitialForumState()
+    const invalidState = {
+      topics: [{ ...state.topics[0], imageDataUrl: 42 }],
+    }
     window.localStorage.setItem(FORUM_STORAGE_KEY, JSON.stringify(invalidState))
 
     expect(isForumState(invalidState)).toBe(false)

@@ -10,6 +10,7 @@ export interface NewTopicInput {
   title: string
   category: ForumCategory
   message: string
+  imageDataUrl?: string | null
 }
 
 export interface ForumStats {
@@ -81,6 +82,11 @@ function nextReplyId(topics: ForumTopic[]): number {
   )
 }
 
+function normalizeImageDataUrl(value: string | null | undefined): string | undefined {
+  const trimmed = value?.trim()
+  return trimmed ? trimmed : undefined
+}
+
 export function addTopic(
   state: ForumState,
   input: NewTopicInput,
@@ -106,6 +112,7 @@ export function addTopic(
     category: input.category,
     message,
     author: author.trim() || 'Usuário não identificado',
+    imageDataUrl: normalizeImageDataUrl(input.imageDataUrl),
     createdAt,
     replies: [],
   }
@@ -124,6 +131,7 @@ export function addReply(
   message: string,
   author: string,
   createdAt: string = new Date().toISOString(),
+  imageDataUrl: string | null = null,
 ): ForumOperationResult {
   const topic = state.topics.find((candidate) => candidate.id === topicId)
   if (!topic) {
@@ -140,6 +148,7 @@ export function addReply(
     topicId,
     author: author.trim() || 'Usuário não identificado',
     message: trimmedMessage,
+    imageDataUrl: normalizeImageDataUrl(imageDataUrl),
     createdAt,
   }
 
