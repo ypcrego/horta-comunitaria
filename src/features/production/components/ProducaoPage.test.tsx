@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import type { CanteirosState, Production, User } from '@/shared/types'
 import { CANTEIROS_STORAGE_KEY } from '@/shared/constants'
+import { LOCAL_STORAGE_SAVE_ERROR } from '@/shared/utils'
 import { addPlantingRecord, createInitialCanteirosState } from '../lib/canteiros'
 import { saveCanteirosState } from '../lib/canteirosStorage'
 import { ProducaoPage } from './ProducaoPage'
@@ -349,6 +350,20 @@ describe('ProducaoPage — canteiros e histórico', () => {
     const stored = storedState()
     expect(stored.records[0].date).toBe('2026-10-01')
     expect(stored.canteiros.find((canteiro) => canteiro.id === 5)?.plantedAt).toBe('2026-10-01')
+  })
+
+  it('exibe erro e não registra plantio quando a gravação falha', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('QuotaExceededError')
+    })
+    renderPage()
+
+    fireEvent.click(screen.getByRole('button', { name: '+ Novo plantio' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Registrar no histórico' }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent(LOCAL_STORAGE_SAVE_ERROR)
+    expect(screen.getByTestId('canteiro-stat-registros')).toHaveTextContent('0')
+    expect(window.localStorage.getItem(CANTEIROS_STORAGE_KEY)).toBeNull()
   })
 
   it('exporta o histórico filtrado em CSV', async () => {

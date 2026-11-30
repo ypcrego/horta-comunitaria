@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import type { ForumState } from '@/shared/types'
+import { LOCAL_STORAGE_SAVE_ERROR } from '@/shared/utils'
 import {
   addReply as addReplyToState,
   addTopic as addTopicToState,
@@ -11,24 +12,24 @@ export function useForum() {
   const [state, setState] = useState<ForumState>(loadForumState)
   const stateRef = useRef(state)
 
-  function commit(nextState: ForumState) {
+  function commit(nextState: ForumState): string | null {
+    if (!saveForumState(nextState)) return LOCAL_STORAGE_SAVE_ERROR
+
     stateRef.current = nextState
     setState(nextState)
-    saveForumState(nextState)
+    return null
   }
 
   function createTopic(input: NewTopicInput, author: string): string | null {
     const result = addTopicToState(stateRef.current, input, author)
     if (result.error) return result.error
-    commit(result.state)
-    return null
+    return commit(result.state)
   }
 
   function replyToTopic(topicId: number, message: string, author: string): string | null {
     const result = addReplyToState(stateRef.current, topicId, message, author)
     if (result.error) return result.error
-    commit(result.state)
-    return null
+    return commit(result.state)
   }
 
   return {
