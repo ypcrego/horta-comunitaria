@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { render, screen, fireEvent, act } from '@testing-library/react'
+import { render, screen, fireEvent, act, within } from '@testing-library/react'
 import App from './App'
 
 describe('Caracterização do App (comportamento original)', () => {
@@ -183,6 +183,111 @@ describe('Caracterização do App (comportamento original)', () => {
       // Logout
       fireEvent.click(screen.getByRole('button', { name: /sair do sistema/i }))
       expect(screen.getByText('Entrar no sistema')).toBeInTheDocument()
+    })
+  })
+
+  describe('6. Controle de acesso por perfil (Coordenador e Voluntário)', () => {
+    beforeEach(() => {
+      window.localStorage.clear()
+    })
+
+    afterEach(() => {
+      window.localStorage.clear()
+    })
+
+    it('libera gestão de canteiros, aprovação de ferramentas e moderação do fórum para Coordenador', () => {
+      render(<App />)
+      loginAs('coordenador@ufrn.br', 'senha123')
+
+      expect(screen.getByTestId('sidebar-user-role')).toHaveTextContent('Coordenador(a)')
+
+      // Produção e gestão de canteiros
+      fireEvent.click(screen.getByRole('button', { name: /produção/i }))
+      expect(screen.getByRole('button', { name: '+ Novo registro' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: '+ Novo canteiro' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Editar Canteiro 1' })).toBeInTheDocument()
+
+      // Estoque e aprovação de ferramentas
+      fireEvent.click(screen.getByRole('button', { name: /estoque/i }))
+      expect(screen.getByRole('button', { name: '+ Nova ferramenta' })).toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: 'Solicitar retirada de Enxada' }))
+      fireEvent.click(screen.getByRole('button', { name: /confirmar solicitação/i }))
+
+      const approveBtn = screen.getByRole('button', {
+        name: 'Aprovar retirada de Enxada para Ana Beatriz Costa',
+      })
+      fireEvent.click(approveBtn)
+      expect(screen.getByText('Aprovada por Ana Beatriz Costa')).toBeInTheDocument()
+      expect(
+        screen.getByRole('button', {
+          name: 'Registrar devolução de Enxada para Ana Beatriz Costa',
+        }),
+      ).toBeInTheDocument()
+
+      // Eventos
+      fireEvent.click(screen.getByRole('button', { name: /eventos/i }))
+      expect(screen.getByRole('button', { name: '+ Novo evento' })).toBeInTheDocument()
+
+      // Fórum e moderação
+      fireEvent.click(screen.getByRole('button', { name: /fórum/i }))
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Fixar tópico Comunicado: nova escala de rega' }),
+      )
+      expect(screen.getByRole('status')).toHaveTextContent('Tópico fixado no topo do fórum.')
+
+      fireEvent.click(screen.getByRole('button', { name: 'Mutirão de limpeza e preparo dos canteiros' }))
+      const detail = screen.getByRole('region', {
+        name: 'Tópico Mutirão de limpeza e preparo dos canteiros',
+      })
+      expect(
+        within(detail).getByRole('button', { name: 'Remover tópico Mutirão de limpeza e preparo dos canteiros' }),
+      ).toBeInTheDocument()
+      fireEvent.click(
+        within(detail).getByRole('button', { name: 'Remover resposta de Carlos Eduardo Lima' }),
+      )
+      expect(within(detail).getByRole('status')).toHaveTextContent(
+        'Resposta removida pelo coordenador.',
+      )
+    })
+
+    it('permite ações operacionais ao Voluntário e oculta ações exclusivas de coordenação', () => {
+      render(<App />)
+      loginAs('voluntario@ufrn.br', 'senha123')
+
+      expect(screen.getByTestId('sidebar-user-role')).toHaveTextContent('Voluntário(a)')
+
+      // Produção: pode registrar atividades (+ Novo plantio), sem gestão de canteiros ou produção em kg
+      fireEvent.click(screen.getByRole('button', { name: /produção/i }))
+      expect(screen.getByRole('button', { name: '+ Novo plantio' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: '+ Novo registro' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: '+ Novo canteiro' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Editar Canteiro 1' })).not.toBeInTheDocument()
+
+      // Estoque: pode solicitar ferramentas, sem cadastro, aprovação ou devolução
+      fireEvent.click(screen.getByRole('button', { name: /estoque/i }))
+      expect(screen.queryByRole('button', { name: '+ Nova ferramenta' })).not.toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: 'Solicitar retirada de Enxada' }))
+      fireEvent.click(screen.getByRole('button', { name: /confirmar solicitação/i }))
+      expect(screen.queryByRole('button', { name: /aprovar retirada/i })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /registrar devolução/i })).not.toBeInTheDocument()
+
+      // Eventos: apenas visualização
+      fireEvent.click(screen.getByRole('button', { name: /eventos/i }))
+      expect(screen.queryByRole('button', { name: '+ Novo evento' })).not.toBeInTheDocument()
+
+      // Fórum: pode criar e responder tópicos, sem ações de moderação
+      fireEvent.click(screen.getByRole('button', { name: /fórum/i }))
+      expect(screen.getByRole('button', { name: '+ Novo tópico' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /fixar tópico/i })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /remover tópico/i })).not.toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Mutirão de limpeza e preparo dos canteiros' }))
+      const detail = screen.getByRole('region', {
+        name: 'Tópico Mutirão de limpeza e preparo dos canteiros',
+      })
+      expect(within(detail).getByRole('button', { name: 'Enviar resposta' })).toBeInTheDocument()
+      expect(within(detail).queryByRole('button', { name: /remover resposta/i })).not.toBeInTheDocument()
+      expect(within(detail).queryByRole('button', { name: /remover tópico/i })).not.toBeInTheDocument()
     })
   })
 })

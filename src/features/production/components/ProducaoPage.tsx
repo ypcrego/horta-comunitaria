@@ -4,6 +4,7 @@ import type { Canteiro, PlantingRecordType, Production, User } from '@/shared/ty
 import { PRODUCTION_TYPES, TYPE_COLORS } from '@/shared/constants'
 import { today, formatDate } from '@/shared/utils'
 import { TypeBadge } from '@/shared/components'
+import { hasPermission } from '@/features/auth'
 import { useCanteiros } from '../hooks/useCanteiros'
 import {
   getCanteiroSectors,
@@ -49,7 +50,10 @@ export function ProducaoPage({
   const [showPlantingForm, setShowPlantingForm] = useState(false)
   const [plantingFeedback, setPlantingFeedback] = useState<Feedback | null>(null)
 
-  const isCoord = user.role === 'coordenador'
+  const canCreateProduction = hasPermission(user, 'production:create')
+  const canManageCanteiros = hasPermission(user, 'canteiros:manage')
+  const canCreatePlanting = hasPermission(user, 'planting:create')
+  const isCoord = canCreateProduction && canManageCanteiros
 
   const totalKg = productions.reduce((s, p) => s + p.weightKg, 0)
   const byType: Record<string, number> = {}
@@ -62,6 +66,7 @@ export function ProducaoPage({
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (!canCreateProduction) return
     const kg = parseFloat(weight)
     if (isNaN(kg) || kg <= 0) return
     onAdd({ type, weightKg: kg, date: today(), registeredBy: user.name })
@@ -72,6 +77,7 @@ export function ProducaoPage({
   }
 
   function openPlantingForm() {
+    if (!canCreatePlanting) return
     if (showPlantingForm) {
       setShowPlantingForm(false)
       return
@@ -83,6 +89,7 @@ export function ProducaoPage({
   }
 
   function handlePlantingSubmit(input: NewPlantingRecordInput): string | null {
+    if (!canCreatePlanting) return 'Sem permissão para registrar atividades.'
     const error = registerRecord(input, user.name)
     if (error) return error
 
@@ -99,6 +106,7 @@ export function ProducaoPage({
   }
 
   function openNewCanteiroForm() {
+    if (!canManageCanteiros) return
     setEditingCanteiro(null)
     setCanteiroFeedback(null)
     setPlantingFeedback(null)
@@ -106,6 +114,7 @@ export function ProducaoPage({
   }
 
   function openEditCanteiroForm(canteiro: Canteiro) {
+    if (!canManageCanteiros) return
     setEditingCanteiro(canteiro)
     setCanteiroFeedback(null)
     setPlantingFeedback(null)
@@ -118,6 +127,7 @@ export function ProducaoPage({
   }
 
   function handleCanteiroSubmit(input: NewCanteiroInput): string | null {
+    if (!canManageCanteiros) return 'Acesso restrito ao coordenador.'
     const error = editingCanteiro ? updateCanteiro(editingCanteiro.id, input) : addCanteiro(input)
     if (error) return error
 

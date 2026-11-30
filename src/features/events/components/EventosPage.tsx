@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type React from 'react'
 import type { User, Event } from '@/shared/types'
 import { today, formatDate } from '@/shared/utils'
+import { hasPermission } from '@/features/auth'
 import {
   Badge,
   Card,
@@ -29,7 +30,7 @@ export function EventosPage({
   const [success, setSuccess] = useState(false)
   const [tab, setTab] = useState<'upcoming' | 'past'>('upcoming')
 
-  const isCoord = user.role === 'coordenador'
+  const isCoord = hasPermission(user, 'events:create')
 
   const upcoming = events.filter((e) => e.date >= today())
   const past = events.filter((e) => e.date < today())
@@ -37,6 +38,7 @@ export function EventosPage({
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (!isCoord) return
     onAdd({
       title,
       date,

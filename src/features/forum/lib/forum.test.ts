@@ -9,7 +9,10 @@ import {
   getForumStats,
   getTopicLastActivity,
   isForumCategory,
+  removeReply,
+  removeTopic,
   sortTopicsByActivity,
+  togglePinTopic,
 } from './forum'
 
 const CREATED_AT = '2026-11-25T12:00:00.000Z'
@@ -169,5 +172,33 @@ describe('filtros e ordenação do fórum', () => {
   it('valida as categorias do fórum', () => {
     expect(isForumCategory('Mutirões')).toBe(true)
     expect(isForumCategory('Eventos')).toBe(false)
+  })
+})
+
+describe('moderação do fórum', () => {
+  it('fixa e desafixa tópicos mantendo os fixados no topo', () => {
+    const initial = createInitialForumState()
+    const pinned = togglePinTopic(initial, 3)
+
+    expect(pinned.error).toBeNull()
+    expect(sortTopicsByActivity(pinned.state.topics)[0].id).toBe(3)
+
+    const unpinned = togglePinTopic(pinned.state, 3)
+    expect(unpinned.error).toBeNull()
+    expect(unpinned.state.topics.find((topic) => topic.id === 3)?.pinned).toBe(false)
+  })
+
+  it('remove tópico e resposta existentes', () => {
+    const initial = createInitialForumState()
+
+    const withoutReply = removeReply(initial, 1, 1)
+    expect(withoutReply.error).toBeNull()
+    expect(withoutReply.state.topics.find((topic) => topic.id === 1)?.replies).toHaveLength(1)
+
+    const withoutTopic = removeTopic(withoutReply.state, 1)
+    expect(withoutTopic.error).toBeNull()
+    expect(withoutTopic.state.topics.some((topic) => topic.id === 1)).toBe(false)
+    expect(removeTopic(withoutTopic.state, 999).error).toBe('Tópico não encontrado.')
+    expect(removeReply(withoutTopic.state, 2, 999).error).toBe('Resposta não encontrada.')
   })
 })

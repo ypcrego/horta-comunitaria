@@ -22,6 +22,8 @@ export interface InventoryMovement {
   createdAt: string
   status: InventoryMovementStatus
   relatedMovementId?: number
+  approvedBy?: string
+  approvedAt?: string
 }
 
 export interface InventoryState {

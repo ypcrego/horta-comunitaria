@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { INVENTORY_STATUS_LABELS } from '@/shared/constants'
 import {
   addInventoryItem,
+  approveLoan,
   createInitialInventoryState,
   getActiveLoans,
   getItemActiveLoans,
@@ -163,5 +164,26 @@ describe('operações de estoque', () => {
       availableQuantity: enxada.availableQuantity + 2,
     })
     expect(result.state.movements[0].itemId).toBe(enxada.id)
+  })
+
+  it('aprova uma retirada ativa e rejeita aprovação duplicada ou inexistente', () => {
+    const initial = createInitialInventoryState()
+    const enxada = getItem(initial, 'Enxada')
+    const requested = requestItem(initial, enxada.id, 1, 'Carlos Eduardo Lima', REQUESTED_AT)
+    const loan = getActiveLoans(requested.state.movements)[0]
+
+    const approved = approveLoan(requested.state, loan.id, 'Ana Beatriz Costa', RETURNED_AT)
+    expect(approved.error).toBeNull()
+    expect(approved.state.movements[0]).toMatchObject({
+      approvedBy: 'Ana Beatriz Costa',
+      approvedAt: RETURNED_AT,
+    })
+
+    const duplicate = approveLoan(approved.state, loan.id, 'Ana Beatriz Costa', RETURNED_AT)
+    expect(duplicate.error).toBe('Retirada já foi aprovada.')
+    expect(duplicate.state).toBe(approved.state)
+
+    const missing = approveLoan(initial, 999, 'Ana Beatriz Costa', RETURNED_AT)
+    expect(missing.error).toBe('Retirada ativa não encontrada.')
   })
 })
