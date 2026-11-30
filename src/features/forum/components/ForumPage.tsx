@@ -3,12 +3,7 @@ import type { ForumCategory, User } from '@/shared/types'
 import { FORUM_CATEGORIES } from '@/shared/constants'
 import { Card, FeedbackBanner } from '@/shared/components'
 import { useForum } from '../hooks/useForum'
-import {
-  filterTopics,
-  getForumStats,
-  sortTopicsByActivity,
-  type NewTopicInput,
-} from '../lib/forum'
+import { filterTopics, getForumStats, sortTopicsByActivity, type NewTopicInput } from '../lib/forum'
 import { ForumCategoryFilter } from './ForumCategoryFilter'
 import { ForumStats } from './ForumStats'
 import { ForumTopicCard } from './ForumTopicCard'
@@ -136,11 +131,7 @@ export function ForumPage({ user }: { user: User }) {
             />
           )}
 
-          <ForumStats
-            topics={stats.topics}
-            replies={stats.replies}
-            categories={stats.categories}
-          />
+          <ForumStats topics={stats.topics} replies={stats.replies} categories={stats.categories} />
 
           <ForumCategoryFilter
             counts={categoryCounts}

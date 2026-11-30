@@ -37,7 +37,11 @@ export function FormField({
   )
 }
 
-export function TextInput({ className = '', style, ...props }: InputHTMLAttributes<HTMLInputElement>) {
+export function TextInput({
+  className = '',
+  style,
+  ...props
+}: InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
       {...props}

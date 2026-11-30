@@ -65,7 +65,9 @@ describe('EstoquePage', () => {
     render(<EstoquePage user={volunteer} />)
 
     expect(screen.queryByRole('button', { name: /\+ nova ferramenta/i })).not.toBeInTheDocument()
-    expect(screen.getByText(/cadastro de novos itens e o registro de devoluções são restritos/i)).toBeInTheDocument()
+    expect(
+      screen.getByText(/cadastro de novos itens e o registro de devoluções são restritos/i),
+    ).toBeInTheDocument()
   })
 
   it('permite que o coordenador cadastre uma ferramenta e atualiza o estoque', () => {
@@ -79,7 +81,9 @@ describe('EstoquePage', () => {
     const serroteCard = screen.getByRole('article', { name: 'Ferramenta Serrote' })
     expect(within(serroteCard).getByText('Serrote')).toBeInTheDocument()
     expect(within(serroteCard).getByText('3 de 3 disponíveis')).toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent(/quantidade disponível no estoque foi atualizada/i)
+    expect(screen.getByRole('status')).toHaveTextContent(
+      /quantidade disponível no estoque foi atualizada/i,
+    )
 
     const stored = storedInventory()
     expect(stored.items.find((item) => item.name === 'Serrote')).toMatchObject({

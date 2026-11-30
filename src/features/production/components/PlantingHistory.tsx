@@ -1,10 +1,7 @@
 import { useState } from 'react'
 import type { Canteiro, PlantingRecord } from '@/shared/types'
 import { formatDate, formatDateTime, today } from '@/shared/utils'
-import {
-  filterPlantingRecords,
-  getCanteiroSectors,
-} from '../lib/canteiros'
+import { filterPlantingRecords, getCanteiroSectors } from '../lib/canteiros'
 import { downloadHistoryCsv } from '../lib/canteirosExport'
 import { PlantingRecordBadge } from './CanteiroBadges'
 
@@ -55,10 +52,7 @@ export function PlantingHistory({
   function handleExport() {
     if (filteredRecords.length === 0) return
 
-    const exported = downloadHistoryCsv(
-      filteredRecords,
-      `historico-canteiros-${today()}.csv`,
-    )
+    const exported = downloadHistoryCsv(filteredRecords, `historico-canteiros-${today()}.csv`)
     setFeedback(
       exported
         ? {
@@ -78,7 +72,11 @@ export function PlantingHistory({
     <section
       aria-label="Histórico de plantio e manejo"
       className="mb-8"
-      style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 'var(--radius)' }}
+      style={{
+        background: 'var(--card)',
+        border: '1px solid var(--border)',
+        borderRadius: 'var(--radius)',
+      }}
     >
       <div
         className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 border-b"
@@ -212,17 +210,15 @@ export function PlantingHistory({
         <table className="w-full text-sm">
           <thead>
             <tr style={{ borderBottom: '1px solid var(--border)' }}>
-              {['Data', 'Canteiro', 'Tipo', 'Cultura', 'Qtd. (kg)', 'Responsável'].map(
-                (header) => (
-                  <th
-                    key={header}
-                    className="text-left px-5 py-3 text-xs uppercase tracking-widest font-medium"
-                    style={{ color: 'var(--muted-foreground)' }}
-                  >
-                    {header}
-                  </th>
-                ),
-              )}
+              {['Data', 'Canteiro', 'Tipo', 'Cultura', 'Qtd. (kg)', 'Responsável'].map((header) => (
+                <th
+                  key={header}
+                  className="text-left px-5 py-3 text-xs uppercase tracking-widest font-medium"
+                  style={{ color: 'var(--muted-foreground)' }}
+                >
+                  {header}
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
@@ -252,7 +248,10 @@ export function PlantingHistory({
                     </p>
                   )}
                 </td>
-                <td className="px-5 py-3 font-medium" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                <td
+                  className="px-5 py-3 font-medium"
+                  style={{ fontVariantNumeric: 'tabular-nums' }}
+                >
                   {record.quantityKg === null ? '—' : record.quantityKg.toFixed(1)}
                 </td>
                 <td className="px-5 py-3 text-xs" style={{ color: 'var(--muted-foreground)' }}>

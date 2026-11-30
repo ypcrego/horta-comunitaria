@@ -1,13 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
-import {
-  Badge,
-  Card,
-  FeedbackBanner,
-  FormField,
-  StatCard,
-  TextInput,
-} from './index'
+import { Badge, Card, FeedbackBanner, FormField, StatCard, TextInput } from './index'
 
 describe('componentes visuais compartilhados', () => {
   afterEach(() => {

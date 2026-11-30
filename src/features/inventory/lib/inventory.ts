@@ -39,7 +39,10 @@ export function getItemRequesters(movements: InventoryMovement[], itemId: number
   return [...new Set(getItemActiveLoans(movements, itemId).map((movement) => movement.actor))]
 }
 
-export function getItemStatus(item: InventoryItem, movements: InventoryMovement[]): InventoryItemStatus {
+export function getItemStatus(
+  item: InventoryItem,
+  movements: InventoryMovement[],
+): InventoryItemStatus {
   const hasActiveLoan = getItemActiveLoans(movements, item.id).length > 0
   return hasActiveLoan || item.availableQuantity <= 0 ? 'solicitada' : 'disponivel'
 }
@@ -105,7 +108,8 @@ export function returnLoan(
   returnedAt: string = new Date().toISOString(),
 ): InventoryOperationResult {
   const loan = state.movements.find(
-    (movement) => movement.id === loanId && movement.type === 'retirada' && movement.status === 'ativa',
+    (movement) =>
+      movement.id === loanId && movement.type === 'retirada' && movement.status === 'ativa',
   )
   if (!loan) {
     return { state, error: 'Retirada ativa não encontrada.' }

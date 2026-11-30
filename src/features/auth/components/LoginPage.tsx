@@ -35,8 +35,17 @@ export function LoginPage({ onLogin }: { onLogin: (user: User) => void }) {
           <div className="mb-8">
             <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
               <circle cx="20" cy="20" r="20" fill="#f4ede0" fillOpacity="0.12" />
-              <path d="M20 8c0 0-8 6-8 14a8 8 0 0016 0c0-8-8-14-8-14z" fill="#f4ede0" fillOpacity="0.9" />
-              <path d="M20 14v14M14 20h12" stroke="var(--primary)" strokeWidth="1.5" strokeLinecap="round" />
+              <path
+                d="M20 8c0 0-8 6-8 14a8 8 0 0016 0c0-8-8-14-8-14z"
+                fill="#f4ede0"
+                fillOpacity="0.9"
+              />
+              <path
+                d="M20 14v14M14 20h12"
+                stroke="var(--primary)"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
             </svg>
           </div>
           <h1
@@ -50,7 +59,9 @@ export function LoginPage({ onLogin }: { onLogin: (user: User) => void }) {
           </p>
         </div>
         <div className="text-xs" style={{ color: '#7aad8a' }}>
-          <p className="mb-1 font-semibold uppercase tracking-widest text-[10px]">Acesso de demonstração</p>
+          <p className="mb-1 font-semibold uppercase tracking-widest text-[10px]">
+            Acesso de demonstração
+          </p>
           <p>coordenador@ufrn.br</p>
           <p>voluntario@ufrn.br</p>
           <p className="mt-1 opacity-70">senha: senha123</p>
@@ -80,7 +91,10 @@ export function LoginPage({ onLogin }: { onLogin: (user: User) => void }) {
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="block text-xs font-medium uppercase tracking-widest mb-2" style={{ color: 'var(--muted-foreground)' }}>
+              <label
+                className="block text-xs font-medium uppercase tracking-widest mb-2"
+                style={{ color: 'var(--muted-foreground)' }}
+              >
                 E-mail
               </label>
               <input
@@ -101,7 +115,10 @@ export function LoginPage({ onLogin }: { onLogin: (user: User) => void }) {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium uppercase tracking-widest mb-2" style={{ color: 'var(--muted-foreground)' }}>
+              <label
+                className="block text-xs font-medium uppercase tracking-widest mb-2"
+                style={{ color: 'var(--muted-foreground)' }}
+              >
                 Senha
               </label>
               <input

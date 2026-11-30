@@ -49,9 +49,7 @@ export function filterTopics(
   topics: ForumTopic[],
   category: ForumCategory | 'Todas',
 ): ForumTopic[] {
-  return category === 'Todas'
-    ? topics
-    : topics.filter((topic) => topic.category === category)
+  return category === 'Todas' ? topics : topics.filter((topic) => topic.category === category)
 }
 
 export function getForumStats(state: ForumState): ForumStats {

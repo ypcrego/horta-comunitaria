@@ -2,10 +2,7 @@ import type { CSSProperties, ReactNode } from 'react'
 
 export type BadgeTone = 'success' | 'warning' | 'error' | 'info' | 'neutral'
 
-const BADGE_STYLES: Record<
-  BadgeTone,
-  { background: string; border: string; color: string }
-> = {
+const BADGE_STYLES: Record<BadgeTone, { background: string; border: string; color: string }> = {
   success: { background: '#eaf4ec', border: '#6aaa7a', color: '#1e4d2b' },
   warning: { background: '#fdf5e6', border: '#d4a84b', color: '#7a5c00' },
   error: { background: '#fdf0ec', border: '#e2a090', color: 'var(--accent)' },

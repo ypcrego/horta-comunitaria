@@ -1,12 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { FORUM_STORAGE_KEY, INITIAL_FORUM_TOPICS } from '@/shared/constants'
 import { addReply, addTopic, createInitialForumState } from './forum'
-import {
-  clearForumState,
-  isForumState,
-  loadForumState,
-  saveForumState,
-} from './forumStorage'
+import { clearForumState, isForumState, loadForumState, saveForumState } from './forumStorage'
 
 const CREATED_AT = '2026-11-25T12:00:00.000Z'
 const REPLIED_AT = '2026-11-26T09:30:00.000Z'

@@ -2,12 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type React from 'react'
 import type { ForumTopic, User } from '@/shared/types'
 import { formatDateTime } from '@/shared/utils'
-import {
-  Card,
-  FeedbackBanner,
-  FormField,
-  TextareaInput,
-} from '@/shared/components'
+import { Card, FeedbackBanner, FormField, TextareaInput } from '@/shared/components'
 import { ForumCategoryBadge } from './ForumCategoryBadge'
 
 type Feedback = {

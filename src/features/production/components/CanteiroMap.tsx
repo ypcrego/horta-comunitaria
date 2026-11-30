@@ -192,8 +192,7 @@ export function CanteiroMap({
             >
               <h4 className="text-sm font-semibold">{sector.sector}</h4>
               <span className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
-                {sector.canteiros.length}{' '}
-                {sector.canteiros.length === 1 ? 'canteiro' : 'canteiros'}
+                {sector.canteiros.length} {sector.canteiros.length === 1 ? 'canteiro' : 'canteiros'}
               </span>
             </div>
             <div

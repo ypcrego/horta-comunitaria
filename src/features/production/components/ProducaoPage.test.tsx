@@ -165,9 +165,7 @@ describe('ProducaoPage — canteiros e histórico', () => {
 
     expect(screen.queryByRole('button', { name: '+ Novo registro' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: '+ Novo canteiro' })).not.toBeInTheDocument()
-    expect(
-      screen.queryByRole('button', { name: 'Editar Canteiro 1' }),
-    ).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Editar Canteiro 1' })).not.toBeInTheDocument()
     expect(
       screen.getByText(/o histórico de plantio, manejo e colheita dos canteiros está aberto/i),
     ).toBeInTheDocument()
@@ -394,9 +392,7 @@ describe('ProducaoPage — canteiros e histórico', () => {
       expect(createObjectURL).toHaveBeenCalledTimes(1)
       expect(revokeObjectURL).toHaveBeenCalledWith('blob:historico')
       expect(click).toHaveBeenCalledTimes(1)
-      expect(screen.getByRole('status')).toHaveTextContent(
-        'Histórico exportado com 1 registro.',
-      )
+      expect(screen.getByRole('status')).toHaveTextContent('Histórico exportado com 1 registro.')
 
       const blob = createObjectURL.mock.calls[0][0] as Blob
       const csv = await blob.text()

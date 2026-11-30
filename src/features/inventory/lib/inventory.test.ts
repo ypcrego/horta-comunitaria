@@ -29,7 +29,9 @@ describe('operações de estoque', () => {
 
     expect(result.error).toBeNull()
     expect(result.state.items.find((item) => item.id === enxada.id)?.availableQuantity).toBe(2)
-    expect(getItemStatus(getItem(result.state, 'Enxada'), result.state.movements)).toBe('solicitada')
+    expect(getItemStatus(getItem(result.state, 'Enxada'), result.state.movements)).toBe(
+      'solicitada',
+    )
     expect(INVENTORY_STATUS_LABELS.solicitada).toBe('Solicitada/Em uso')
 
     const activeLoans = getActiveLoans(result.state.movements)

@@ -42,9 +42,7 @@ describe('exportação do histórico em CSV', () => {
   it('exporta apenas o cabeçalho quando não há registros', () => {
     const csv = buildHistoryCsv([])
 
-    expect(csv).toBe(
-      `\uFEFF${HISTORY_CSV_HEADERS.map((header) => `"${header}"`).join(';')}\r\n`,
-    )
+    expect(csv).toBe(`\uFEFF${HISTORY_CSV_HEADERS.map((header) => `"${header}"`).join(';')}\r\n`)
   })
 
   it('dispara o download do CSV no navegador', () => {

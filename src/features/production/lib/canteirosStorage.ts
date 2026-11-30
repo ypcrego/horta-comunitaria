@@ -1,11 +1,6 @@
 import type { Canteiro, CanteirosState, PlantingRecord } from '@/shared/types'
 import { CANTEIROS_STORAGE_KEY } from '@/shared/constants'
-import {
-  createLocalStorageStore,
-  isFiniteNumber,
-  isNotNull,
-  isRecord,
-} from '@/shared/utils'
+import { createLocalStorageStore, isFiniteNumber, isNotNull, isRecord } from '@/shared/utils'
 import {
   createInitialCanteirosState,
   isCanteiroStatus,
