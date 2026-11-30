@@ -32,6 +32,12 @@ pnpm test       # testes (Vitest)
 pnpm build      # build de produção
 ```
 
+### Com Docker (sem Node/pnpm instalados)
+```bash
+docker compose up --build
+```
+Acesse `http://localhost:8080` (ou defina `APP_PORT` para outra porta).
+
 Logins de demonstração (dados mock, sem banco de dados):
 
 | Perfil | E-mail | Senha |
