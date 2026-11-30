@@ -29,6 +29,7 @@ Repositório destinado à disciplina de Processos de Software. O foco deste proj
 - MVP funcional com autenticação, painel, produção/canteiros, estoque, eventos e fórum integrado.
 - Containerização com `Dockerfile`, `compose.yaml` e Nginx.
 - CI com lint, formatação, typecheck, testes e build.
+- [Métricas DORA — Sprint 2](docs/metricas-02.md).
 - [Licença MIT](LICENSE).
 
 ## Como rodar

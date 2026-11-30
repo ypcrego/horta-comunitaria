@@ -1,196 +1,381 @@
 # Métricas DORA — Sprint 2 · Horta Comunitária
 
-> **Período analisado:** 2026-09-15 → 2026-11-29 (horário de referência: BRT / `UTC-3`)
-> **Branch de referência:** `main` do repositório `ypcrego/horta-comunitaria`
-> **Coleta executada em:** 2026-11-29T21:43-03:00 (`2026-11-30T00:43Z`)
+> **Período:** 2026-11-01 00:00 → 2026-11-30 23:59 (America/Fortaleza, UTC-3)
+> **Repositório:** [ypcrego/horta-comunitaria](https://github.com/ypcrego/horta-comunitaria)
+> **Branch de referência:** `main`
+> **Snapshot:** `43614cc` (último merge da janela: #52, em 2026-11-30T00:37:28Z)
+> **Coleta:** 2026-11-30T00:43Z (2026-11-29 21:43 BRT)
+> **Cálculos:** timestamps em UTC; semanas e dias em BRT.
 
----
+## Resumo executivo
 
-## 1. Definição de Implantação
+| Métrica                   | Valor                                                                           | Leitura                                         |
+| ------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Frequência de Implantação | 15 implantações; **0,50/dia** na Sprint 2; **2,14/dia** na W48; **5/dia** ativo | Toda a entrega se concentrou na última semana   |
+| Lead Time for Changes     | mediana **7,28 min**; média **18,69 h**; p90 **92,37 h**                        | Mediana curta, mas 3 PRs esperaram ~92–95 h     |
+| Taxa de Falha de Mudança  | **0/15 = 0%**; sensibilidade **1/15 = 6,7%**                                    | Zero estrutural; sem produção ou incidentes     |
+| Tempo de Recuperação      | N/D                                                                             | Sem execuções vermelhas na `main` ou incidentes |
 
-> **1 implantação = 1 merge na branch `main` com CI verde.**
+## 1. Definição de implantação e janela
 
-Critérios aplicados sobre o histórico do repositório:
+> **Neste projeto, uma implantação é 1 merge na `main` com o check `Build & Test` verde.** Como o MVP ainda não está no ar, essa é a definição equivalente à de implantação em produção.
 
-- **Total de PRs mergeados na `main`:** 18 PRs (`#18`, `#19`, `#34`, `#35`, `#36`, `#38`, `#41`–`#44`, `#46`–`#53`).
-- **Implantações estritas (com CI verde na `main`):** **16 implantações** (`#34`–`#36`, `#38`, `#41`–`#44`, `#46`–`#53`), ocorridas a partir da introdução do workflow de CI no GitHub Actions em 2026-11-24 (`#34`/`#35`). Os 16 runs do workflow na branch `main` terminaram com `conclusion = success`.
-- Os PRs `#18` e `#19` (Sprint 1, em 2026-10-16) foram mergeados antes da existência do CI automatizado; commits diretos iniciais na `main` (documentação/setup sem PR) também ficam fora da contagem de implantações.
+A janela é a **Sprint 2**, definida no cronograma da disciplina como **01/11/2026 a 30/11/2026** (BRT/UTC-3). Em UTC, a janela vai de `2026-11-01T03:00:00Z` a `2026-12-01T02:59:59Z`.
 
----
+Na Sprint 2:
 
-## 2. Comandos de Coleta (Reprodutíveis)
+- **16 PRs mergeados:** `#34` a `#53`.
+- **15 implantações com CI:** `#35`, `#36`, `#38`, `#41`–`#44`, `#46`–`#53`.
+- **1 merge pré-CI:** `#34`.
+- **0 implantações** entre 01/11 e 23/11; as 15 ocorreram entre 24/11 e 29/11 (BRT).
+- **Eventos vs. linhagem atual:** os 15 eventos incluem `#36` e `#38`, que foram mergeados com CI verde, mas foram removidos da linhagem atual da `main` por uma reescrita em 25/11; o `#41` reaplicou as mudanças. O `git log` atual da Sprint 2 mostra **14 commits**: 13 implantações com CI + o `#34` pré-CI.
 
-Qualquer pessoa com acesso ao repositório pode reproduzir exatamente os números deste relatório executando os comandos abaixo via `git` e `gh` (ou via API REST pública do GitHub com `curl`).
+### Fora da contagem
 
-### 2.1 — Histórico de commits na `main`
+| Item                                     | Motivo                                                                                                                                  |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `#34`                                    | Merge da Sprint 2, mas **sem CI**: o workflow foi introduzido no `#35`, um minuto depois. Entra como PR mergeado, não como implantação. |
+| `#18`, `#19`                             | Sprint 1, fora da janela. Aparecem apenas no contexto do projeto.                                                                       |
+| PRs de teste intencional com CI vermelho | Não foram mergeados; existem para provar a proteção da `main`.                                                                          |
+| Commits diretos de setup                 | Não passaram por PR nem por CI; não são implantações.                                                                                   |
+
+O snapshot foi coletado às `2026-11-30T00:43Z`, seis minutos depois do merge do `#52`. Se houver novos merges até `30/11/2026 23:59 BRT`, os números precisam ser recalculados. O último merge considerado é `#52`, em `2026-11-30T00:37:28Z`.
+
+## 2. Comandos de coleta
+
+Os comandos usam `gh` e `git`. Os blocos estão em bash; no PowerShell, adapte o loop e preserve as aspas internas do `--jq`.
+
+### 2.0 — Conferência do histórico com `git`
 
 ```bash
 git fetch origin main
-git log --pretty=format:"%H|%ad|%s" --date=iso-strict origin/main
+git log origin/main --first-parent \
+  --since="2026-11-01 00:00:00 -0300" \
+  --until="2026-11-30 23:59:59 -0300" \
+  --pretty=format:'%h%x09%ad%x09%s' --date=iso-strict
 ```
 
-### 2.2 — PRs mergeados na `main` (Frequência e Lead Time)
+Resultado esperado: **14 linhas** — 13 implantações com CI (`#35`, `#41`–`#44`, `#46`–`#53`) e o `#34` pré-CI. O `#36` e o `#38` foram mergeados com CI verde em 25/11, mas não estão na linhagem atual da `main`: uma reescrita em 25/11 os removeu, e o `#41` reaplicou as mudanças. Eles contam como **eventos de implantação** (a execução do CI na `main` existiu), mas não aparecem no `git log` atual. O branch remoto `test/blocked-pr-proof` preserva os commits.
 
-Com `gh` CLI:
+### 2.1 — PRs mergeados na Sprint 2
 
 ```bash
-gh pr list \
-  --repo ypcrego/horta-comunitaria \
-  --base main \
-  --state merged \
-  --limit 50 \
-  --json number,title,createdAt,mergedAt,headRefName \
-  --jq 'sort_by(.number)[] | [.number, .createdAt, .mergedAt, .headRefName, .title] | @tsv'
+REPO="ypcrego/horta-comunitaria"
+
+gh pr list --repo "$REPO" --base main --state merged --limit 100 \
+  --json number,title,mergedAt,mergeCommit \
+  --jq '.[] | select(.mergedAt >= "2026-11-01T03:00:00Z" and .mergedAt <= "2026-12-01T02:59:59Z") | [.number, .mergedAt, .mergeCommit.oid, .title] | @tsv'
 ```
 
-Alternativa equivalente sem `gh` (via API pública do GitHub):
+Resultado esperado: **16 linhas**, de `#34` a `#53`.
+
+### 2.2 — CI de cada PR
 
 ```bash
-curl -s "https://api.github.com/repos/ypcrego/horta-comunitaria/pulls?state=closed&base=main&per_page=50" \
-  | python3 -c "import sys, json; data = json.load(sys.stdin); print('\n'.join(f'#{p[\"number\"]}|{p[\"created_at\"]}|{p[\"merged_at\"]}|{p[\"head\"][\"ref\"]}|{p[\"title\"]}' for p in sorted(data, key=lambda x: x['number']) if p.get('merged_at')))"
+for n in 34 35 36 38 41 42 43 44 46 47 48 49 50 51 52 53; do
+  gh pr view "$n" --repo "$REPO" \
+    --json number,mergedAt,mergeCommit,statusCheckRollup \
+    --jq '[.number, .mergedAt, .mergeCommit.oid,
+          ([.statusCheckRollup[] | select(.name == "Build & Test") | .conclusion] | unique | join(","))] | @tsv'
+done
 ```
 
-### 2.3 — Status do CI na branch `main`
+Resultado esperado: `#34` com a última coluna vazia; `#35` a `#53` com `SUCCESS`.
 
-Com `gh` CLI:
+### 2.3 — Execuções do CI na `main`, sem duplicar runs
 
 ```bash
-gh run list \
-  --repo ypcrego/horta-comunitaria \
-  --branch main \
-  --limit 50 \
-  --json databaseId,conclusion,event,createdAt,headSha
+gh run list --repo "$REPO" --branch main --limit 100 \
+  --json headSha,conclusion \
+  --jq 'group_by(.headSha) | map({
+    sha: .[0].headSha,
+    runs: length,
+    conclusions: ([.[].conclusion] | unique)
+  })'
 ```
 
-Saída observada na coleta (16 runs na `main`):
+Resultado esperado: **15 headShas distintos**. O commit `404ed83` (`#35`) tem **2 runs**; todos os runs terminam com `success`. O commit `3c3b03b` (`#34`) **não aparece**, porque não teve CI.
+
+### 2.4 — Lead time: primeiro commit até o merge
+
+```bash
+for n in 35 36 38 41 42 43 44 46 47 48 49 50 51 52 53; do
+  gh pr view "$n" --repo "$REPO" --json number,mergedAt,commits \
+    --jq '[.number, ([.commits[].authoredDate] | min), .mergedAt,
+          (((.mergedAt | fromdateiso8601) - (([.commits[].authoredDate] | min) | fromdateiso8601)) / 3600)] | @tsv'
+done
+```
+
+O comando retorna horas. A tabela abaixo converte para minutos os valores menores que 1 h.
+
+### 2.5 — Commits de correção dentro dos PRs
+
+O assunto do commit squash não mostra os commits internos. Para achar `fix:`/`revert:`/`hotfix:` dentro de cada PR:
+
+```bash
+gh pr view 46 --repo "$REPO" --json number,commits \
+  --jq '.number as $n | .commits[] |
+        select(.messageHeadline | test("^(fix|revert|hotfix):"; "i")) |
+        [$n, .oid, .messageHeadline] | @tsv'
+```
+
+Resultado esperado para o `#46`:
 
 ```text
-Counter({'success': 16})
-Total runs fetched: 16
+46	166bd0a...	fix: generate record ids from maximum id
 ```
 
-### 2.4 — Identificar PRs de correção (Taxa de Falha de Mudança)
+Nos outros 14 PRs de implantação, o comando não retorna linhas.
+
+### 2.6 — CI pós-merge na `main`
 
 ```bash
-git log --pretty=format:"%ad|%s" --date=iso-strict origin/main \
-  | grep -iE "fix/|revert|hotfix"
+gh run list --repo "$REPO" --branch main --limit 100 \
+  --json headSha,conclusion,createdAt,displayTitle
 ```
 
-Saída observada:
+Resultado esperado: **16 runs**, **15 commits distintos**, todos com `success`. O run duplicado do `#35` é uma reexecução do mesmo commit; não é uma nova implantação.
 
-```text
-2026-11-24T23:39:03-03:00|Merge pull request #34 from ypcrego/fix/fix/33-stabilize-event-test-dates
-2026-11-24T23:35:43-03:00|feat:  fix test timer mock date
-```
+## 3. Dataset das implantações
 
----
+Os horários estão em UTC. O lead time é `primeiro commit (authoredDate mínimo) → mergedAt`.
 
-## 3. Métricas DORA
+| PR                                                          | Tipo     | Primeiro commit (UTC) | Merge (UTC)         | Lead time | Merge commit |
+| ----------------------------------------------------------- | -------- | --------------------- | ------------------- | --------: | ------------ |
+| [#35](https://github.com/ypcrego/horta-comunitaria/pull/35) | ci       | 2026-11-25 02:38:49   | 2026-11-25 02:40:18 |  1,48 min | `404ed83`    |
+| [#36](https://github.com/ypcrego/horta-comunitaria/pull/36) | ci       | 2026-11-25 02:51:49   | 2026-11-25 02:53:33 |  1,73 min | `73044fa`    |
+| [#38](https://github.com/ypcrego/horta-comunitaria/pull/38) | docs     | 2026-11-25 02:55:07   | 2026-11-25 02:55:39 |  0,53 min | `f0333bf`    |
+| [#41](https://github.com/ypcrego/horta-comunitaria/pull/41) | ci       | 2026-11-25 03:28:42   | 2026-11-25 03:39:50 | 11,13 min | `f769a68`    |
+| [#42](https://github.com/ypcrego/horta-comunitaria/pull/42) | feat     | 2026-11-25 19:10:04   | 2026-11-25 19:19:23 |  9,32 min | `0c88da0`    |
+| [#43](https://github.com/ypcrego/horta-comunitaria/pull/43) | feat     | 2026-11-26 01:01:15   | 2026-11-29 23:42:40 |   94,69 h | `180def9`    |
+| [#44](https://github.com/ypcrego/horta-comunitaria/pull/44) | feat     | 2026-11-26 03:24:13   | 2026-11-29 23:46:24 |   92,37 h | `1df22a6`    |
+| [#46](https://github.com/ypcrego/horta-comunitaria/pull/46) | ci       | 2026-11-26 03:43:44   | 2026-11-29 23:40:05 |   91,94 h | `439dffa`    |
+| [#47](https://github.com/ypcrego/horta-comunitaria/pull/47) | refactor | 2026-11-29 23:51:15   | 2026-11-30 00:00:25 |  9,17 min | `82cce1b`    |
+| [#48](https://github.com/ypcrego/horta-comunitaria/pull/48) | feat     | 2026-11-29 23:58:11   | 2026-11-30 00:01:32 |  3,35 min | `b041680`    |
+| [#49](https://github.com/ypcrego/horta-comunitaria/pull/49) | refactor | 2026-11-29 23:59:58   | 2026-11-30 00:03:07 |  3,15 min | `8c3565b`    |
+| [#50](https://github.com/ypcrego/horta-comunitaria/pull/50) | chore    | 2026-11-30 00:05:16   | 2026-11-30 00:07:59 |  2,72 min | `ae9f357`    |
+| [#51](https://github.com/ypcrego/horta-comunitaria/pull/51) | feat     | 2026-11-30 00:18:18   | 2026-11-30 00:22:09 |  3,85 min | `f60e0cb`    |
+| [#52](https://github.com/ypcrego/horta-comunitaria/pull/52) | feat     | 2026-11-30 00:09:23   | 2026-11-30 00:37:28 | 28,08 min | `43614cc`    |
+| [#53](https://github.com/ypcrego/horta-comunitaria/pull/53) | docs     | 2026-11-30 00:22:40   | 2026-11-30 00:29:57 |  7,28 min | `80b3de0`    |
 
-### Métrica 1 — Frequência de Implantação (Deployment Frequency)
+**Total:** 15 implantações com CI, 16 PRs mergeados na Sprint 2 (incluindo o `#34`, pré-CI).
 
-**Definição:** Número de implantações (`merge` na `main` com CI verde) agrupadas por semana ISO (`UTC-3`).
+## 4. Frequência de Implantação
 
-#### Distribuição por semana
+**Definição:** número de implantações por período. Cada implantação é um merge na `main` com CI verde; runs duplicados do mesmo commit não contam.
 
-| Semana ISO (BRT) | Período       | Implantações (CI verde) | Merges sem CI (pré-CI) | PRs mergeados                                                                                                  |
-| ---------------- | ------------- | :---------------------: | :--------------------: | -------------------------------------------------------------------------------------------------------------- |
-| `2026-W38`–`W41` | 15/09 – 11/10 |            0            |           0            | Setup e protótipo inicial sem PR                                                                               |
-| `2026-W42`       | 12/10 – 18/10 |            0            |           2            | `#18`, `#19`                                                                                                   |
-| `2026-W43`–`W47` | 19/10 – 22/11 |            0            |           0            | Período entre sprints                                                                                          |
-| `2026-W48`       | 23/11 – 29/11 |         **16**          |           0            | `#34`, `#35`, `#36`, `#38`, `#41`, `#42`, `#43`, `#44`, `#46`, `#47`, `#48`, `#49`, `#50`, `#51`, `#52`, `#53` |
-| **Total**        | **75 dias**   |         **16**          |         **2**          | **18 PRs no histórico**                                                                                        |
+### Distribuição por semana (BRT)
 
-#### Cálculo
+| Semana (BRT) | Período         | PRs mergeados | Implantações com CI |        Pré-CI |
+| ------------ | --------------- | ------------: | ------------------: | ------------: |
+| W44          | 26/10–01/11     |             0 |                   0 |             0 |
+| W45          | 02/11–08/11     |             0 |                   0 |             0 |
+| W46          | 09/11–15/11     |             0 |                   0 |             0 |
+| W47          | 16/11–22/11     |             0 |                   0 |             0 |
+| **W48**      | **23/11–29/11** |        **16** |              **15** | **1 (`#34`)** |
+| W49          | 30/11–06/12     |             0 |                   0 |             0 |
+| **Total**    | **01/11–30/11** |        **16** |              **15** |         **1** |
 
-- **Janela total do projeto (10,7 semanas):** `16 implantações ÷ 10,7 semanas ≈ 1,5 implantações/semana` (ou `18 ÷ 10,7 ≈ 1,7 PRs/semana` considerando pré-CI).
-- **Janela ativa da Sprint 2 (`2026-W48`):** `16 implantações` em 1 semana (`~2,3 implantações/dia`).
+A W44 é parcial: a Sprint 2 começa em 01/11. A W49 também é parcial: só 30/11 está dentro da Sprint 2. A tabela conta **eventos de implantação**; a linhagem atual da `main` tem 13 implantações com CI + o `#34`, porque `#36` e `#38` foram removidos na reescrita de 25/11.
 
-> **Classificação DORA:** **"Medium" a "High"** na média global do projeto (entre 1 por semana e 1 por mês, puxado pelas 5 semanas sem atividade entre sprints) e **"Elite"** durante a semana ativa da Sprint 2 (múltiplas implantações por dia em `24–25/11` e `29/11`).
+### Distribuição por dia (BRT)
 
----
+| Data        | Implantações | PRs                                                                  |
+| ----------- | -----------: | -------------------------------------------------------------------- |
+| 24/11       |            3 | `#35`, `#36`, `#38`                                                  |
+| 25/11       |            2 | `#41`, `#42`                                                         |
+| 26/11–28/11 |            0 | —                                                                    |
+| 29/11       |           10 | `#43`, `#44`, `#46`, `#47`, `#48`, `#49`, `#50`, `#51`, `#52`, `#53` |
+| **Total**   |       **15** |                                                                      |
 
-### Métrica 2 — Lead Time for Changes
+### Cálculo
 
-**Definição:** Tempo decorrido entre a abertura do Pull Request (`createdAt`) e o merge na `main` (`mergedAt`).
+- **Sprint 2:** `15 ÷ 30 dias = 0,50 implantação/dia`.
+- **W48:** `15 ÷ 7 dias = 2,14 implantações/dia`.
+- **Dias ativos:** 24/11, 25/11 e 29/11; `15 ÷ 3 = 5 implantações/dia ativo`.
+- **Primeiros 23 dias:** 0 implantações. **Últimos 7 dias:** 15.
+- **Somente features:** 6 implantações; `6 ÷ 30 = 0,20/dia` na Sprint 2 e `6 ÷ 7 = 0,86/dia` na W48.
 
-#### Distribuição por PR
+A média da Sprint 2 (`0,50/dia`) esconde o padrão: a entrega foi concentrada em três dias, com **10 das 15 implantações em 29/11 BRT**. O número é alto na semana ativa, mas não representa fluxo contínuo.
 
-| PR  | Branch                                  | Criado (UTC)         | Mergeado (UTC)       | Lead Time                 |
-| --- | --------------------------------------- | -------------------- | -------------------- | ------------------------- |
-| #18 | `feat/auth-dashboard`                   | 2026-10-16T03:30:18Z | 2026-10-17T00:15:18Z | 20h 45m (`1245,0 min`)    |
-| #19 | `feat/production-events`                | 2026-10-17T00:18:52Z | 2026-10-17T00:21:38Z | 2,8 min                   |
-| #34 | `fix/fix/33-stabilize-event-test-dates` | 2026-11-25T02:38:00Z | 2026-11-25T02:39:03Z | 1,1 min                   |
-| #35 | `ci/20-github-actions-workflow`         | 2026-11-25T02:39:34Z | 2026-11-25T02:40:18Z | 0,7 min                   |
-| #36 | `ci/lint-and-branch-protection`         | 2026-11-25T02:51:51Z | 2026-11-25T02:53:33Z | 1,7 min                   |
-| #38 | `docs/blocked-pr-evidence`              | 2026-11-25T02:55:11Z | 2026-11-25T02:55:39Z | 0,5 min                   |
-| #41 | `ci/21-lint-and-evidence`               | 2026-11-25T03:28:41Z | 2026-11-25T03:39:50Z | 11,2 min                  |
-| #42 | `feat/inventory-tools`                  | 2026-11-25T19:16:28Z | 2026-11-25T19:19:23Z | 2,9 min                   |
-| #43 | `feat/garden-mapping`                   | 2026-11-26T03:09:58Z | 2026-11-29T23:42:40Z | 3d 20h 33m (`5552,7 min`) |
-| #44 | `feat/forum`                            | 2026-11-26T03:24:32Z | 2026-11-29T23:46:24Z | 3d 20h 22m (`5541,9 min`) |
-| #46 | `refactor/typecheck-and-ids`            | 2026-11-26T03:43:52Z | 2026-11-29T23:40:05Z | 3d 19h 56m (`5516,2 min`) |
-| #47 | `refactor/storage-layer`                | 2026-11-29T23:51:17Z | 2026-11-30T00:00:25Z | 9,1 min                   |
-| #48 | `feat/22-docker-compose`                | 2026-11-29T23:59:55Z | 2026-11-30T00:01:32Z | 1,6 min                   |
-| #49 | `refactor/ui-primitives`                | 2026-11-30T00:00:13Z | 2026-11-30T00:03:07Z | 2,9 min                   |
-| #50 | `chore/formatting-gate`                 | 2026-11-30T00:05:14Z | 2026-11-30T00:07:59Z | 2,8 min                   |
-| #51 | `feat/forum-photos`                     | 2026-11-30T00:18:19Z | 2026-11-30T00:22:09Z | 3,8 min                   |
-| #52 | `feat/23-role-access-control`           | 2026-11-30T00:21:46Z | 2026-11-30T00:37:28Z | 15,7 min                  |
-| #53 | `docs/license-readme`                   | 2026-11-30T00:22:38Z | 2026-11-30T00:29:57Z | 7,3 min                   |
+### Composição por tipo
 
-#### Estatísticas resumidas
+| Tipo       | PRs                                      | Quantidade |
+| ---------- | ---------------------------------------- | ---------: |
+| `feat`     | `#42`, `#43`, `#44`, `#48`, `#51`, `#52` |          6 |
+| `ci`       | `#35`, `#36`, `#41`, `#46`               |          4 |
+| `docs`     | `#38`, `#53`                             |          2 |
+| `refactor` | `#47`, `#49`                             |          2 |
+| `chore`    | `#50`                                    |          1 |
+| **Total**  |                                          |     **15** |
 
-- **Mediana (16 implantações com CI):** `3,4 min` (mediana global dos 18 PRs: também `3,4 min`)
-- **Média (16 implantações com CI):** `17,4 horas` (`1042,0 min`) — média global dos 18 PRs: `16,6 horas` (`995,5 min`)
-- **Mínimo:** `0,5 min` (PR `#38`)
-- **Máximo:** `3d 20h 33m` (PR `#43`)
+Nove das 15 implantações são de processo, infraestrutura, documentação ou refatoração. A frequência de implantação não é a mesma coisa que frequência de entrega de valor ao usuário.
 
-#### Distribuição por faixa de Lead Time
+## 5. Lead Time for Changes
 
-```text
-< 10 min    ████████████  12 PRs (66,7%)
-10–60 min   ██             2 PRs (11,1%)
-1h–24h      █              1 PR  ( 5,6%)
-> 1 dia     ███            3 PRs (16,7%)
-```
+**Definição:** tempo entre o **primeiro commit** do PR (`authoredDate` mínimo) e o **merge** na `main` (`mergedAt`). Como a implantação é o merge com CI verde, o lead time termina no merge; a execução pós-merge do CI leva cerca de 30 s e não está incluída.
 
-> **Classificação DORA:** **"Elite"** pela mediana (`3,4 min` < 1 hora), mas com distribuição bimodal: 14 dos 18 PRs foram mergeados em menos de 20 minutos, enquanto 3 PRs (`#43`, `#44`, `#46`) ficaram aguardando quase 4 dias entre abertura e merge.
+### Estatísticas
 
----
+| Estatística  |                        Valor |
+| ------------ | ---------------------------: |
+| Implantações |                           15 |
+| Mediana      |      **7,28 min** (`0,12 h`) |
+| Média        | **18,69 h** (`1.121,45 min`) |
+| P90          |                  **92,37 h** |
+| Mínimo       |             0,53 min (`#38`) |
+| Máximo       |              94,69 h (`#43`) |
 
-### Métrica 3 — Taxa de Falha de Mudança (Change Failure Rate)
+Para comparação, usando a **abertura do PR** em vez do primeiro commit:
 
-**Definição:** Proporção de implantações que exigiram correção imediata via PR de `fix/`, `hotfix/` ou `revert` após o merge na `main`.
+| Base                    |      Mediana |       Média |
+| ----------------------- | -----------: | ----------: |
+| Primeiro commit → merge | **7,28 min** | **18,69 h** |
+| Abertura do PR → merge  |     3,83 min |     18,52 h |
 
-#### Análise
+A diferença entre as duas bases é pequena na mediana porque a abertura do PR ocorre próxima do primeiro commit na maior parte da amostra. Em features com desenvolvimento local mais longo, como o `#52`, a diferença aparece: **28,08 min** pelo primeiro commit contra **15,7 min** pela abertura do PR.
 
-- **Implantações com CI verde na `main`:** `16`
-- **PRs de correção identificados na `main`:** `1` (`#34` — `fix/fix/33-stabilize-event-test-dates`, que estabilizou mocks de data nos testes de eventos antes da ativação completa do pipeline).
-- **Reverts na `main`:** `0`
+### Distribuição por faixa
 
-#### Cálculo
+| Faixa     |    PRs | Percentual |
+| --------- | -----: | ---------: |
+| < 10 min  |     10 |      66,7% |
+| 10–60 min |      2 |      13,3% |
+| 1–24 h    |      0 |         0% |
+| > 24 h    |      3 |      20,0% |
+| **Total** | **15** |   **100%** |
 
-$$\text{CFR} = \frac{1}{16} = 6{,}25\% \quad (\text{ou } \frac{1}{18} \approx 5{,}6\% \text{ considerando todos os 18 PRs})$$
+### Os três outliers
 
-> **Classificação DORA:** **"Elite"** (< 15%). A única correção registrada foi de estabilidade de teste automatizado, sem regressão funcional em produção.
+| PR    | Aberto (UTC)        | Aprovado (UTC)      | Merge (UTC)         | Aberto → aprovação |
+| ----- | ------------------- | ------------------- | ------------------- | -----------------: |
+| `#43` | 2026-11-26 03:09:58 | 2026-11-29 23:40:38 | 2026-11-29 23:42:40 |            92,51 h |
+| `#44` | 2026-11-26 03:24:32 | 2026-11-29 23:46:16 | 2026-11-29 23:46:24 |            92,36 h |
+| `#46` | 2026-11-26 03:43:52 | 2026-11-29 23:39:54 | 2026-11-29 23:40:05 |            91,93 h |
 
----
+Os três foram abertos em 26/11 e aprovados apenas em 29/11, minutos antes do merge. O gargalo foi **espera por revisão/aprovação**, não codificação.
 
-## 4. Resumo Executivo
+### Lead time por tipo
 
-| Métrica DORA              | Valor medido                                  | Classificação DORA                      |
-| ------------------------- | --------------------------------------------- | --------------------------------------- |
-| Frequência de Implantação | 1,5/semana (global) · 16 na semana `2026-W48` | Medium–High (global) / Elite (Sprint 2) |
-| Lead Time for Changes     | Mediana: `3,4 min` · Média: `17,4 h`          | Elite (mediana)                         |
-| Taxa de Falha de Mudança  | `6,25%` (1 de 16 implantações com CI)         | Elite                                   |
-| MTTR                      | N/D (sem incidentes de produção registrados)  | —                                       |
+| Tipo       |   n |   Mediana |    Média |
+| ---------- | --: | --------: | -------: |
+| `feat`     |   6 | 18,70 min |  31,30 h |
+| `ci`       |   4 |  6,43 min |  23,04 h |
+| `docs`     |   2 |  3,91 min | 3,91 min |
+| `refactor` |   2 |  6,16 min | 6,16 min |
+| `chore`    |   1 |  2,72 min | 2,72 min |
 
----
+As features têm a maior mediana e a maior média, puxadas pelos três outliers. Documentação, refactor e chore foram integrados em minutos; o grupo `ci` tem mediana de 6,43 min, mas média de 23,04 h por causa do `#46`.
 
-## 5. Interpretação Crítica e Limitações
+### Limitações da medição
 
-1. **Concentração temporal em rajadas (batching):** Das 16 implantações com CI, 11 ocorreram em uma única janela noturna (`2026-11-29` BRT). Embora a mediana de Lead Time (`3,4 min`) e a frequência na `W48` pareçam de nível _Elite_, isso reflete sessões concentradas de integração de sprint, e não um fluxo contínuo uniforme ao longo das 10 semanas.
-2. **Diferença extrema entre mediana e média no Lead Time:** A mediana de `3,4 min` contrasta com a média de `17,4 h` porque 3 PRs (`#43`, `#44`, `#46`) ficaram abertos por ~3 dias e 20 horas esperando revisão/merge antes da rodada final de integração.
-3. **Medição restrita de `Lead Time`:** A coleta mede `PR createdAt → mergedAt`, ignorando o tempo de codificação local antes da abertura do PR (`first commit → PR createdAt`). Features grandes como controle de acesso (`#52`) levaram apenas `15,7 min` no PR, mas tiveram desenvolvimento prévio local mais longo.
-4. **Limitação da Taxa de Falha de Mudança (CFR):** Como o sistema ainda é um protótipo acadêmico sem usuários reais em produção e sem monitoramento de incidentes/rollbacks em produção, a CFR captura apenas falhas corrigidas via branches `fix/` ou `revert` no GitHub, podendo subestimar defeitos latentes não detectados por testes.
-5. **Ausência de `MTTR`:** Não há incidentes de produção documentados com timestamp de abertura e resolução, inviabilizando o cálculo objetivo do _Mean Time to Restore_.
-6. **Evolução do CI no meio do histórico:** Os PRs `#18` e `#19` ocorreram antes do workflow de CI (`#35`), portanto o critério estrito (`merge na main com CI verde`) só se aplica plenamente a partir de `2026-11-24`.
+- O primeiro commit ainda não inclui trabalho local não commitado antes dele.
+- O intervalo inclui espera por revisão e merge; não separa codificação de revisão.
+- A execução pós-merge do CI (~30 s) não está incluída.
+- `authoredDate` é a data de autoria; rebases preservam essa data, mas reescritas de histórico podem alterá-la.
+- Nem todos os PRs têm revisão registrada; a análise de aprovação cobre os três outliers.
+
+## 6. Taxa de Falha de Mudança
+
+**Definição:** fração das implantações que exigiram intervenção imediata depois da implantação, como rollback, hotfix ou correção emergencial.
+
+### Como foi apurado
+
+1. **CI pós-merge:** os 16 runs na `main` terminaram com `success`; são 15 commits distintos. Nenhuma execução vermelha.
+2. **Reverts/hotfixes:** não há PRs de `revert`, `hotfix` ou correção emergencial depois das implantações.
+3. **Commits internos dos PRs:** o `#46` contém `fix: generate record ids from maximum id`, mas foi mergeado **antes** de `#43` e `#44` e corrige um bug latente de geração de IDs. Não é uma correção emergencial pós-implantação.
+4. **`#34`:** é um PR de correção, mas foi mergeado **antes** do workflow de CI e não é uma implantação com CI. Portanto, não entra como falha pós-implantação.
+
+### Cálculo
+
+| Definição                              | Numerador | Denominador |      CFR |
+| -------------------------------------- | --------: | ----------: | -------: |
+| Correção emergencial pós-implantação   |         0 |          15 |   **0%** |
+| Incluindo qualquer commit `fix:` no PR | 1 (`#46`) |          15 | **6,7%** |
+| Execuções vermelhas na `main`          |         0 |     16 runs |   **0%** |
+
+A leitura principal é **0/15 = 0%**. A sensibilidade de **1/15 = 6,7%** existe apenas se o fix interno do `#46` for tratado como falha, o que não é o caso: ele foi preventivo e anterior às features que poderiam ser afetadas.
+
+### Por tipo
+
+| Recorte                      | Falhas | Implantações | CFR |
+| ---------------------------- | -----: | -----------: | --: |
+| Todas as implantações        |      0 |           15 |  0% |
+| Somente features             |      0 |            6 |  0% |
+| Processo/infra/docs/refactor |      0 |            9 |  0% |
+
+O denominador de 15 inclui 9 mudanças que não alteram o comportamento do produto. Para uma leitura de risco de produto, o recorte relevante é **0/6 features**.
+
+### Limitações
+
+- O projeto não tem produção, usuários reais ou monitoramento de incidentes. A CFR mede apenas o que o CI e o GitHub registram.
+- A proteção da `main` exige `Build & Test` verde; um merge com CI vermelho é estruturalmente impossível. Uma CFR baseada em CI vermelho é 0 por construção, não por qualidade.
+- O squash esconde os commits internos; uma busca apenas pelo assunto do commit não encontra o `fix:` do `#46`.
+- Não há processo de rollback nem marcação de implantações por incidente, então a taxa de retrabalho não foi calculada.
+
+## 7. Tempo de Recuperação e retrabalho
+
+- **Tempo de recuperação (MTTR/failed deployment recovery time):** N/D. Não há execução vermelha na `main` nem incidente com abertura e resolução registradas. Se houver, a medida correta é da execução vermelha até a próxima verde.
+- **Taxa de retrabalho:** não calculada. Exigiria marcar cada implantação como planejada ou decorrente de incidente, o que o projeto ainda não faz.
+
+## 8. Interpretação crítica
+
+1. **A Sprint 2 foi batch, não fluxo contínuo.** As 15 implantações ocorreram entre 24/11 e 29/11 BRT; nos primeiros 23 dias da sprint, houve zero. A média de `0,50/dia` esconde que 10 das 15 aconteceram em uma única noite (29/11).
+2. **A mediana curta não conta a história toda.** A mediana de `7,28 min` é excelente, mas o p90 de `92,37 h` mostra que 3 PRs esperaram quase quatro dias por aprovação. O gargalo está na revisão/merge, não no desenvolvimento.
+3. **Lead time curto não é necessariamente qualidade.** Doze dos 15 PRs foram mergeados em menos de 1 h. Isso pode significar mudanças pequenas e rápidas, mas também revisão superficial. O material da disciplina alerta: o número melhora quando se pula uma etapa.
+4. **CFR de 0% é estrutural.** A `main` protegida impede merge com CI vermelho, e não há produção/incidentes. O 0% não deve ser lido como “qualidade alta”; é ausência de dados de falha. O recorte de features também é 0/6, mas a amostra é pequena.
+5. **A frequência é inflada por mudanças de processo.** Nove das 15 implantações são CI, docs, refactor ou chore. A frequência de entrega de funcionalidades é menor: 6 features, `0,20/dia` na Sprint 2 e `0,86/dia` na W48.
+6. **O fuso importa.** Em UTC, 8 implantações caem na W48 e 7 na W49; em BRT, todas as 15 caem na W48. O relatório usa BRT para a distribuição semanal e UTC para os timestamps, porque a sprint é definida no calendário local.
+7. **A amostra é pequena.** 15 implantações em 3 dias ativos não permitem tendência estatística. O valor está em mostrar o padrão de batching e o gargalo de revisão, não em comparar com outras equipes.
+8. **A `main` foi reescrita uma vez.** `#36` e `#38` foram mergeados com CI verde e depois removidos da linhagem; contam como eventos, mas o `git log` atual não os mostra. A contagem de implantações deve vir dos PRs/CI, não apenas do `git log`.
+
+## 9. Limitações
+
+- **Snapshot:** a coleta foi em `2026-11-30T00:43Z`; o último merge é `#52`, em `00:37:28Z`. Merges depois disso, até `30/11 23:59 BRT`, exigem recálculo.
+- **Sem produção:** `main` é o artefato implantável (Docker/Nginx), mas não há usuários, incidentes ou rollback. CFR e MTTR são proxies.
+- **Proteção da `main`:** o gate de CI torna a CFR baseada em CI vermelho estruturalmente 0.
+- **Squash merge:** os commits internos não aparecem no assunto do commit; a CFR por título de PR subestimaria correções internas.
+- **Reescrita da `main`:** `#36` e `#38` foram mergeados com CI verde e depois removidos da linhagem atual; contam como eventos históricos, mas o `git log` atual mostra 13 CI + `#34`, não 15.
+- **Lead time:** primeiro commit → merge não inclui trabalho não commitado anterior nem a execução pós-merge do CI.
+- **Revisão:** nem todos os PRs têm revisão registrada; a análise de espera por aprovação cobre os três outliers.
+- **Faixas DORA:** o relatório não converte os valores em faixas de maturidade. O material da disciplina não as exige, e as faixas variam entre edições e fontes.
+- **Ruído de denominador:** 9 das 15 implantações são de processo/infra/docs; a CFR e a frequência incluem mudanças que não afetam o produto.
+
+## 10. Próximos passos
+
+1. **Criar um SLA de revisão:** medir `PR aberto → primeira revisão` e acompanhar o p90. Os três outliers mostram que a espera por aprovação é o maior gargalo.
+2. **Evitar o batch de fim de sprint:** integrar PRs pequenos ao longo da sprint, em vez de concentrar 10 merges em uma noite.
+3. **Adicionar verificação pós-deploy e registro de incidentes:** sem isso, CFR e MTTR continuam proxies. Definir o que conta como falha e como registrar rollback/hotfix.
+4. **Separar produto de processo:** acompanhar frequência e lead time apenas de features, além do total, para não confundir atividade de infraestrutura com entrega de valor.
+5. **Automatizar a coleta:** um script ou job mensal pode gerar a tabela e evitar erro manual de contagem de runs.
+
+## 11. Reprodutibilidade
+
+Checklist para outra pessoa chegar aos mesmos números:
+
+1. `gh auth status` deve estar autenticado no repositório.
+2. Rode o comando 2.0: **14 linhas** (13 CI + `#34`); `#36` e `#38` não aparecem na linhagem atual.
+3. Rode o comando 2.1: devem aparecer **16 PRs** (`#34`–`#53`).
+4. Rode o comando 2.2: **15 PRs** com `Build & Test = SUCCESS`; `#34` sem check.
+5. Rode o comando 2.3: **16 runs**, **15 headShas distintos**; `404ed83` com 2 runs.
+6. Rode o comando 2.4: mediana **7,28 min**, média **18,69 h**, p90 **92,37 h**.
+7. Rode o comando 2.5: apenas `#46` retorna um commit `fix:`.
+8. Rode o comando 2.6: todos os runs da `main` com `success`.
+9. Confira o snapshot: `main` em `43614cc`; janela `2026-11-01T03:00:00Z`–`2026-12-01T02:59:59Z`.
+
+Notas de método:
+
+- Não use `gh pr list --json commits` para todos os PRs de uma vez: a consulta pode estourar o limite de nós do GraphQL. Faça um `gh pr view` por PR.
+- `git log --merges` não lista os squash merges. Use `git log --first-parent` e os títulos com `(#N)`.
+- Datas do GitHub são UTC. A distribuição semanal usa BRT (UTC-3); não misture as duas bases na mesma tabela.
+
+## 12. Contexto do projeto inteiro
+
+Para comparar com o histórico completo, e não com a Sprint 2:
+
+| Janela                 | PRs | Implantações com CI |                  Pré-CI |                          Frequência |
+| ---------------------- | --: | ------------------: | ----------------------: | ----------------------------------: |
+| Projeto (15/09–29/11)  |  18 |                  15 | 3 (`#18`, `#19`, `#34`) | 15 ÷ 10,7 semanas ≈ **1,40/semana** |
+| Sprint 2 (01/11–30/11) |  16 |                  15 |               1 (`#34`) |         15 ÷ 30 dias = **0,50/dia** |
+
+O projeto inteiro tem 75 dias e 10,7 semanas, incluindo cinco semanas sem atividade entre as sprints. A média de 1,40 implantação/semana é contexto; a métrica da Sprint 2 é a da seção 4. Na linhagem atual da `main`, a Sprint 2 tem 14 commits: 13 implantações com CI + `#34` (pré-CI). Os 15 eventos de CI incluem `#36` e `#38`, que não estão mais nessa linhagem.
