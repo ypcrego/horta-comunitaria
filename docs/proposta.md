@@ -29,9 +29,12 @@ O backlog priorizado e estimado encontra-se no GitHub Projects do repositório:
 
 ## 4. Stack Tecnológico e Justificativa
 
-- **Frontend:** Flutter/Dart.
-- **Backend:** PostgreSQL no DB + Stack a definir no backend
-- **Justificativa:** A stack backend fortemente tipada e relacional garante robustez para a modelagem da horta e viabiliza a configuração de testes automatizados e pipelines de Integração Contínua (CI) exigidos no processo. O Flutter viabiliza o cliente mobile.
+- **Frontend:** React 19 + TypeScript, com Vite 8 e Tailwind CSS v4.
+- **Testes:** Vitest, Testing Library e jsdom.
+- **Persistência do MVP:** `localStorage` no navegador, sem backend.
+- **Containerização:** Docker multi-stage com Nginx para servir o build estático.
+- **Qualidade:** Oxlint, Prettier, `tsc --noEmit` e GitHub Actions com lint, formatação, typecheck, testes e build.
+- **Justificativa:** A stack web tipada permite evoluir o MVP com segurança, enquanto Vite e Vitest dão feedback rápido para desenvolvimento e testes automatizados. O Docker padroniza a execução por terceiros e o Nginx entrega o build de produção. Para o MVP, o `localStorage` evita infraestrutura de backend e mantém o fluxo de validação simples; PostgreSQL e sincronização multiusuário ficam como evolução futura.
 
 ## 5. Acordo de Processo
 
