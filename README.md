@@ -24,7 +24,30 @@ Repositório destinado à disciplina de Processos de Software. O foco deste proj
 - [Retrospectiva 01](docs/retrospectiva-01.md)
 - [Vídeo da Sprint 1](https://drive.google.com/file/d/1hdA38-KrGc8l4fvo7gj-1uLCanjATNtN/view?usp=drive_link)
 
+## Entregas Sprint 2
+
+- MVP funcional com autenticação, painel, produção/canteiros, estoque, eventos e fórum integrado.
+- Containerização com `Dockerfile`, `compose.yaml` e Nginx.
+- CI com lint, formatação, typecheck, testes e build.
+- [Licença MIT](LICENSE).
+
 ## Como rodar
+
+### Validação rápida com Docker (recomendado para terceiros)
+
+Pré-requisitos: Docker com Docker Compose.
+
+```bash
+git clone https://github.com/ypcrego/horta-comunitaria.git
+cd horta-comunitaria
+docker compose up --build
+```
+
+Acesse `http://localhost:8080`. Para usar outra porta, defina `APP_PORT` no ambiente. Para encerrar, execute `docker compose down`.
+
+O roteiro abaixo foi desenhado para validar o MVP de ponta a ponta em menos de 10 minutos em uma máquina com Docker e conexão estável.
+
+### Desenvolvimento local
 
 Pré-requisitos: Node 22 e pnpm 10 (versões em `.mise.toml`).
 
@@ -38,14 +61,6 @@ pnpm test          # testes (Vitest)
 pnpm build         # build de produção
 ```
 
-### Com Docker (sem Node/pnpm instalados)
-
-```bash
-docker compose up --build
-```
-
-Acesse `http://localhost:8080` (ou defina `APP_PORT` para outra porta).
-
 Logins de demonstração (dados mock, sem banco de dados):
 
 | Perfil      | E-mail              | Senha    |
@@ -54,6 +69,15 @@ Logins de demonstração (dados mock, sem banco de dados):
 | Voluntário  | voluntario@ufrn.br  | senha123 |
 
 O que esperar: o Coordenador cadastra produção (em kg), agenda eventos, gerencia o cadastro de canteiros e o estoque (cadastro de ferramentas e devoluções). O Voluntário visualiza os dados, pode solicitar a retirada de ferramentas disponíveis e toda a equipe pode registrar plantio, manejo e colheita no mapa de canteiros. Os canteiros e o histórico de plantio ficam salvos no `localStorage` do navegador. O histórico pode ser filtrado por setor ou canteiro, aceita data retroativa e pode ser exportado em CSV. O Fórum aceita anexos de imagem nos tópicos e respostas, com visualização ampliada.
+
+### Roteiro de validação do MVP
+
+1. Entre como **Coordenador** e confira os indicadores do Painel.
+2. Abra **Produção**, cadastre um canteiro e registre plantio, manejo ou colheita.
+3. Abra **Estoque**, cadastre uma ferramenta e teste solicitação e devolução.
+4. Abra **Eventos** e crie um evento.
+5. Abra **Fórum**, publique um tópico e envie uma resposta.
+6. Saia e entre como **Voluntário** para conferir as permissões de leitura e as ações permitidas.
 
 ## Estrutura
 
@@ -70,7 +94,7 @@ src/
 
 ## CI e proteção da main
 
-O workflow [`CI`](.github/workflows/ci.yml) roda lint (`pnpm lint`), testes (`pnpm test --run`) e build (`pnpm build`) em todo push e pull request para a `main`.
+O workflow [`CI`](.github/workflows/ci.yml) roda lint (`pnpm lint`), verificação de formatação (`pnpm format:check`), typecheck (`pnpm typecheck`), testes (`pnpm test --run`) e build (`pnpm build`) em todo push e pull request para a `main`.
 
 A `main` exige o check **Build & Test** verde e uma revisão cruzada, e as regras valem também para administradores. A configuração pode ser conferida com:
 
@@ -87,3 +111,18 @@ gh api repos/ypcrego/horta-comunitaria/branches/main/protection
 - [ ] Evidência de prática XP
 - [ ] docs/retrospectiva-01.md com ações
 - [ ] Vídeo 5 min
+
+## Checklist da Sprint 2
+
+- [x] MVP funcional em `main`: autenticação, painel, produção/canteiros, estoque, eventos e fórum.
+- [x] `Dockerfile`, `compose.yaml` e Nginx.
+- [x] CI com lint, formatação, typecheck, testes e build.
+- [x] Proteção da `main` com check obrigatório e revisão cruzada.
+- [x] README com comandos Docker, credenciais e roteiro de validação.
+- [x] Licença MIT.
+- [x] `docs/proposta.md` com a stack web atualizada.
+- [ ] Validação cronometrada por terceiro externo em menos de 10 minutos.
+
+## Licença
+
+Distribuído sob a licença MIT. Consulte [LICENSE](LICENSE).
