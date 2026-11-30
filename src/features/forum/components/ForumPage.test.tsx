@@ -1,7 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import type { ForumState, User } from '@/shared/types'
 import { FORUM_STORAGE_KEY } from '@/shared/constants'
+import { LOCAL_STORAGE_SAVE_ERROR } from '@/shared/utils'
 import { ForumPage } from './ForumPage'
 
 const coordinator: User = {
@@ -33,6 +34,7 @@ describe('ForumPage', () => {
 
   afterEach(() => {
     cleanup()
+    vi.restoreAllMocks()
     window.localStorage.clear()
   })
 
@@ -105,6 +107,29 @@ describe('ForumPage', () => {
     expect(
       screen.getByRole('button', { name: 'Oficina de compostagem' }),
     ).toBeInTheDocument()
+  })
+
+  it('exibe erro e não cria tópico quando a gravação falha', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('QuotaExceededError')
+    })
+    renderPage(volunteer)
+
+    fireEvent.click(screen.getByRole('button', { name: '+ Novo tópico' }))
+    fireEvent.change(screen.getByLabelText('Título'), {
+      target: { value: 'Tópico sem persistência' },
+    })
+    fireEvent.change(screen.getByLabelText('Mensagem'), {
+      target: { value: 'Este tópico não deve ser salvo.' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Publicar tópico' }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent(LOCAL_STORAGE_SAVE_ERROR)
+    expect(screen.getByTestId('forum-stat-topics')).toHaveTextContent('3')
+    expect(
+      screen.queryByRole('button', { name: 'Tópico sem persistência' }),
+    ).not.toBeInTheDocument()
+    expect(window.localStorage.getItem(FORUM_STORAGE_KEY)).toBeNull()
   })
 
   it('filtra os tópicos por categoria', () => {

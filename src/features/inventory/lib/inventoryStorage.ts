@@ -1,14 +1,7 @@
 import type { InventoryItem, InventoryMovement, InventoryState } from '@/shared/types'
 import { INVENTORY_STORAGE_KEY } from '@/shared/constants'
+import { createLocalStorageStore, isFiniteNumber, isRecord } from '@/shared/utils'
 import { createInitialInventoryState } from './inventory'
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
-}
-
-function isFiniteNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value)
-}
 
 function isInventoryItem(value: unknown): value is InventoryItem {
   if (!isRecord(value)) return false
@@ -42,38 +35,20 @@ export function isInventoryState(value: unknown): value is InventoryState {
   return value.items.every(isInventoryItem) && value.movements.every(isInventoryMovement)
 }
 
+const inventoryStore = createLocalStorageStore<InventoryState>({
+  key: INVENTORY_STORAGE_KEY,
+  fallback: createInitialInventoryState,
+  parse: (value) => (isInventoryState(value) ? value : null),
+})
+
 export function loadInventoryState(): InventoryState {
-  if (typeof window === 'undefined') {
-    return createInitialInventoryState()
-  }
-
-  try {
-    const rawState = window.localStorage.getItem(INVENTORY_STORAGE_KEY)
-    if (!rawState) return createInitialInventoryState()
-
-    const parsed: unknown = JSON.parse(rawState)
-    return isInventoryState(parsed) ? parsed : createInitialInventoryState()
-  } catch {
-    return createInitialInventoryState()
-  }
+  return inventoryStore.load()
 }
 
 export function saveInventoryState(state: InventoryState): boolean {
-  if (typeof window === 'undefined') return false
-
-  try {
-    window.localStorage.setItem(INVENTORY_STORAGE_KEY, JSON.stringify(state))
-    return true
-  } catch {
-    return false
-  }
+  return inventoryStore.save(state)
 }
 
 export function clearInventoryState(): void {
-  if (typeof window === 'undefined') return
-  try {
-    window.localStorage.removeItem(INVENTORY_STORAGE_KEY)
-  } catch {
-    // Ignora ambientes em que o localStorage não está disponível.
-  }
+  inventoryStore.clear()
 }

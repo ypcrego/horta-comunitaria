@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import type { CanteirosState } from '@/shared/types'
+import { LOCAL_STORAGE_SAVE_ERROR } from '@/shared/utils'
 import {
   addCanteiro as addCanteiroToState,
   addPlantingRecord as addPlantingRecordToState,
@@ -13,31 +14,30 @@ export function useCanteiros() {
   const [state, setState] = useState<CanteirosState>(loadCanteirosState)
   const stateRef = useRef(state)
 
-  function commit(nextState: CanteirosState) {
+  function commit(nextState: CanteirosState): string | null {
+    if (!saveCanteirosState(nextState)) return LOCAL_STORAGE_SAVE_ERROR
+
     stateRef.current = nextState
     setState(nextState)
-    saveCanteirosState(nextState)
+    return null
   }
 
   function registerRecord(input: NewPlantingRecordInput, actor: string): string | null {
     const result = addPlantingRecordToState(stateRef.current, input, actor)
     if (result.error) return result.error
-    commit(result.state)
-    return null
+    return commit(result.state)
   }
 
   function addCanteiro(input: NewCanteiroInput): string | null {
     const result = addCanteiroToState(stateRef.current, input)
     if (result.error) return result.error
-    commit(result.state)
-    return null
+    return commit(result.state)
   }
 
   function updateCanteiro(canteiroId: number, input: NewCanteiroInput): string | null {
     const result = updateCanteiroInState(stateRef.current, canteiroId, input)
     if (result.error) return result.error
-    commit(result.state)
-    return null
+    return commit(result.state)
   }
 
   return {

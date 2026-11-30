@@ -1,14 +1,7 @@
 import type { ForumReply, ForumState, ForumTopic } from '@/shared/types'
 import { FORUM_STORAGE_KEY } from '@/shared/constants'
+import { createLocalStorageStore, isFiniteNumber, isRecord } from '@/shared/utils'
 import { createInitialForumState, isForumCategory } from './forum'
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
-}
-
-function isFiniteNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value)
-}
 
 function isForumReply(value: unknown): value is ForumReply {
   if (!isRecord(value)) return false
@@ -60,38 +53,20 @@ export function isForumState(value: unknown): value is ForumState {
   return hasValidForumIntegrity({ topics: value.topics })
 }
 
+const forumStore = createLocalStorageStore<ForumState>({
+  key: FORUM_STORAGE_KEY,
+  fallback: createInitialForumState,
+  parse: (value) => (isForumState(value) ? value : null),
+})
+
 export function loadForumState(): ForumState {
-  if (typeof window === 'undefined') {
-    return createInitialForumState()
-  }
-
-  try {
-    const rawState = window.localStorage.getItem(FORUM_STORAGE_KEY)
-    if (!rawState) return createInitialForumState()
-
-    const parsed: unknown = JSON.parse(rawState)
-    return isForumState(parsed) ? parsed : createInitialForumState()
-  } catch {
-    return createInitialForumState()
-  }
+  return forumStore.load()
 }
 
 export function saveForumState(state: ForumState): boolean {
-  if (typeof window === 'undefined') return false
-
-  try {
-    window.localStorage.setItem(FORUM_STORAGE_KEY, JSON.stringify(state))
-    return true
-  } catch {
-    return false
-  }
+  return forumStore.save(state)
 }
 
 export function clearForumState(): void {
-  if (typeof window === 'undefined') return
-  try {
-    window.localStorage.removeItem(FORUM_STORAGE_KEY)
-  } catch {
-    // Ignora ambientes em que o localStorage não está disponível.
-  }
+  forumStore.clear()
 }

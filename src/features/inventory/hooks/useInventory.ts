@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import type { InventoryState } from '@/shared/types'
+import { LOCAL_STORAGE_SAVE_ERROR } from '@/shared/utils'
 import {
   addInventoryItem as addInventoryItemToState,
   requestItem as requestItemInState,
@@ -12,31 +13,30 @@ export function useInventory() {
   const [state, setState] = useState<InventoryState>(loadInventoryState)
   const stateRef = useRef(state)
 
-  function commit(nextState: InventoryState) {
+  function commit(nextState: InventoryState): string | null {
+    if (!saveInventoryState(nextState)) return LOCAL_STORAGE_SAVE_ERROR
+
     stateRef.current = nextState
     setState(nextState)
-    saveInventoryState(nextState)
+    return null
   }
 
   function requestItem(itemId: number, quantity: number, requester: string): string | null {
     const result = requestItemInState(stateRef.current, itemId, quantity, requester)
     if (result.error) return result.error
-    commit(result.state)
-    return null
+    return commit(result.state)
   }
 
   function returnLoan(loanId: number, actor: string): string | null {
     const result = returnLoanInState(stateRef.current, loanId, actor)
     if (result.error) return result.error
-    commit(result.state)
-    return null
+    return commit(result.state)
   }
 
   function addItem(input: NewInventoryItemInput, actor: string): string | null {
     const result = addInventoryItemToState(stateRef.current, input, actor)
     if (result.error) return result.error
-    commit(result.state)
-    return null
+    return commit(result.state)
   }
 
   return {
