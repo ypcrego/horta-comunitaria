@@ -2,6 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import type React from 'react'
 import type { ForumTopic, User } from '@/shared/types'
 import { formatDateTime } from '@/shared/utils'
+import {
+  Card,
+  FeedbackBanner,
+  FormField,
+  TextareaInput,
+} from '@/shared/components'
 import { ForumCategoryBadge } from './ForumCategoryBadge'
 
 type Feedback = {
@@ -53,14 +59,7 @@ export function ForumTopicDetail({
         ← Voltar ao fórum
       </button>
 
-      <article
-        className="p-5 mb-6"
-        style={{
-          background: 'var(--card)',
-          border: '1px solid var(--border)',
-          borderRadius: 'var(--radius)',
-        }}
-      >
+      <Card as="article" className="p-5 mb-6">
         <div className="flex flex-wrap items-center gap-2 mb-2">
           <ForumCategoryBadge category={topic.category} />
           <span className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
@@ -80,16 +79,9 @@ export function ForumTopicDetail({
           Criado por <strong style={{ color: 'var(--foreground)' }}>{topic.author}</strong> em{' '}
           {formatDateTime(topic.createdAt)}
         </p>
-      </article>
+      </Card>
 
-      <div
-        className="p-5"
-        style={{
-          background: 'var(--card)',
-          border: '1px solid var(--border)',
-          borderRadius: 'var(--radius)',
-        }}
-      >
+      <Card className="p-5">
         <h4 className="text-base mb-4" style={{ fontFamily: 'Fraunces, serif' }}>
           Linha do tempo de respostas
         </h4>
@@ -123,43 +115,23 @@ export function ForumTopicDetail({
         )}
 
         {feedback && (
-          <div
-            role={feedback.type === 'error' ? 'alert' : 'status'}
-            className="mb-4 px-4 py-3 text-sm"
-            style={{
-              background: feedback.type === 'error' ? '#fdf0ec' : '#eaf4ec',
-              border: `1px solid ${feedback.type === 'error' ? '#e2a090' : '#6aaa7a'}`,
-              borderRadius: 'var(--radius)',
-              color: feedback.type === 'error' ? '#8a3b12' : '#1e4d2b',
-            }}
-          >
+          <FeedbackBanner type={feedback.type} className="mb-4">
             {feedback.message}
-          </div>
+          </FeedbackBanner>
         )}
 
         <form onSubmit={handleSubmit}>
-          <label
-            htmlFor="forum-reply"
-            className="block text-xs uppercase tracking-widest mb-1.5"
-            style={{ color: 'var(--muted-foreground)' }}
-          >
-            Resposta
-          </label>
-          <textarea
-            id="forum-reply"
-            rows={3}
-            value={reply}
-            onChange={(e) => setReply(e.target.value)}
-            required
-            placeholder="Escreva sua resposta para a equipe…"
-            className="w-full px-3 py-2.5 text-sm outline-none resize-y"
-            style={{
-              background: 'var(--background)',
-              border: '1px solid var(--border)',
-              borderRadius: 'var(--radius)',
-              color: 'var(--foreground)',
-            }}
-          />
+          <FormField htmlFor="forum-reply" label="Resposta">
+            <TextareaInput
+              id="forum-reply"
+              rows={3}
+              value={reply}
+              onChange={(e) => setReply(e.target.value)}
+              required
+              placeholder="Escreva sua resposta para a equipe…"
+              className="resize-y"
+            />
+          </FormField>
           <div className="flex flex-wrap items-center justify-between gap-3 mt-3">
             <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
               Respondendo como <strong style={{ color: 'var(--foreground)' }}>{user.name}</strong>
@@ -177,7 +149,7 @@ export function ForumTopicDetail({
             </button>
           </div>
         </form>
-      </div>
+      </Card>
     </section>
   )
 }

@@ -2,6 +2,14 @@ import { useState } from 'react'
 import type React from 'react'
 import type { ForumCategory } from '@/shared/types'
 import { FORUM_CATEGORIES } from '@/shared/constants'
+import {
+  Card,
+  FeedbackBanner,
+  FormField,
+  SelectInput,
+  TextInput,
+  TextareaInput,
+} from '@/shared/components'
 import type { NewTopicInput } from '../lib/forum'
 
 export function ForumTopicForm({
@@ -25,15 +33,7 @@ export function ForumTopicForm({
   }
 
   return (
-    <div
-      aria-label="Novo tópico"
-      className="mb-6 p-5"
-      style={{
-        background: 'var(--card)',
-        border: '1px solid var(--border)',
-        borderRadius: 'var(--radius)',
-      }}
-    >
+    <Card aria-label="Novo tópico" className="mb-6 p-5">
       <h3 className="text-base mb-1" style={{ fontFamily: 'Fraunces, serif' }}>
         Novo tópico
       </h3>
@@ -42,98 +42,48 @@ export function ForumTopicForm({
       </p>
 
       {error && (
-        <div
-          role="alert"
-          className="mb-4 px-4 py-3 text-sm"
-          style={{
-            background: '#fdf0ec',
-            border: '1px solid #e2a090',
-            borderRadius: 'var(--radius)',
-            color: '#8a3b12',
-          }}
-        >
+        <FeedbackBanner type="error" className="mb-4">
           {error}
-        </div>
+        </FeedbackBanner>
       )}
 
       <form onSubmit={handleSubmit}>
-        <div>
-          <label
-            htmlFor="forum-title"
-            className="block text-xs uppercase tracking-widest mb-1.5"
-            style={{ color: 'var(--muted-foreground)' }}
-          >
-            Título
-          </label>
-          <input
+        <FormField htmlFor="forum-title" label="Título">
+          <TextInput
             id="forum-title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             required
             autoFocus
             placeholder="ex: Mutirão de plantio no sábado"
-            className="w-full px-3 py-2.5 text-sm outline-none"
-            style={{
-              background: 'var(--background)',
-              border: '1px solid var(--border)',
-              borderRadius: 'var(--radius)',
-              color: 'var(--foreground)',
-            }}
           />
-        </div>
+        </FormField>
 
-        <div className="mt-4">
-          <label
-            htmlFor="forum-category"
-            className="block text-xs uppercase tracking-widest mb-1.5"
-            style={{ color: 'var(--muted-foreground)' }}
-          >
-            Categoria
-          </label>
-          <select
+        <FormField htmlFor="forum-category" label="Categoria" className="mt-4">
+          <SelectInput
             id="forum-category"
             value={category}
             onChange={(e) => setCategory(e.target.value as ForumCategory)}
-            className="w-full px-3 py-2.5 text-sm outline-none"
-            style={{
-              background: 'var(--background)',
-              border: '1px solid var(--border)',
-              borderRadius: 'var(--radius)',
-              color: 'var(--foreground)',
-            }}
           >
             {FORUM_CATEGORIES.map((forumCategory) => (
               <option key={forumCategory} value={forumCategory}>
                 {forumCategory}
               </option>
             ))}
-          </select>
-        </div>
+          </SelectInput>
+        </FormField>
 
-        <div className="mt-4">
-          <label
-            htmlFor="forum-message"
-            className="block text-xs uppercase tracking-widest mb-1.5"
-            style={{ color: 'var(--muted-foreground)' }}
-          >
-            Mensagem
-          </label>
-          <textarea
+        <FormField htmlFor="forum-message" label="Mensagem" className="mt-4">
+          <TextareaInput
             id="forum-message"
             rows={4}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             required
             placeholder="Descreva o assunto e as informações importantes para a equipe…"
-            className="w-full px-3 py-2.5 text-sm outline-none resize-y"
-            style={{
-              background: 'var(--background)',
-              border: '1px solid var(--border)',
-              borderRadius: 'var(--radius)',
-              color: 'var(--foreground)',
-            }}
+            className="resize-y"
           />
-        </div>
+        </FormField>
 
         <div className="flex flex-wrap items-center justify-between gap-3 mt-4">
           <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
@@ -163,6 +113,6 @@ export function ForumTopicForm({
           </div>
         </div>
       </form>
-    </div>
+    </Card>
   )
 }

@@ -1,5 +1,6 @@
 import type { ForumTopic } from '@/shared/types'
 import { formatDateTime } from '@/shared/utils'
+import { Card } from '@/shared/components'
 import { getTopicLastActivity } from '../lib/forum'
 import { ForumCategoryBadge } from './ForumCategoryBadge'
 
@@ -11,15 +12,7 @@ export function ForumTopicCard({
   onOpen: (topicId: number) => void
 }) {
   return (
-    <article
-      aria-label={`Tópico: ${topic.title}`}
-      className="p-5"
-      style={{
-        background: 'var(--card)',
-        border: '1px solid var(--border)',
-        borderRadius: 'var(--radius)',
-      }}
-    >
+    <Card as="article" aria-label={`Tópico: ${topic.title}`} className="p-5">
       <div className="flex flex-wrap items-center gap-2 mb-2">
         <ForumCategoryBadge category={topic.category} />
         <span className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
@@ -60,6 +53,6 @@ export function ForumTopicCard({
       >
         Abrir tópico →
       </button>
-    </article>
+    </Card>
   )
 }
