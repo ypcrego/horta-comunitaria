@@ -10,6 +10,7 @@ function isForumReply(value: unknown): value is ForumReply {
     isFiniteNumber(value.topicId) &&
     typeof value.author === 'string' &&
     typeof value.message === 'string' &&
+    (value.imageDataUrl === undefined || typeof value.imageDataUrl === 'string') &&
     typeof value.createdAt === 'string'
   )
 }
@@ -22,6 +23,7 @@ function isForumTopic(value: unknown): value is ForumTopic {
     isForumCategory(value.category) &&
     typeof value.message === 'string' &&
     typeof value.author === 'string' &&
+    (value.imageDataUrl === undefined || typeof value.imageDataUrl === 'string') &&
     typeof value.createdAt === 'string' &&
     Array.isArray(value.replies) &&
     value.replies.every(isForumReply)

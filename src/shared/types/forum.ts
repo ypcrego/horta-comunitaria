@@ -5,6 +5,7 @@ export interface ForumReply {
   topicId: number
   author: string
   message: string
+  imageDataUrl?: string
   createdAt: string
 }
 
@@ -14,6 +15,7 @@ export interface ForumTopic {
   category: ForumCategory
   message: string
   author: string
+  imageDataUrl?: string
   createdAt: string
   replies: ForumReply[]
 }

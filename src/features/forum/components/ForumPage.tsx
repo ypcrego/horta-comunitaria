@@ -77,9 +77,9 @@ export function ForumPage({ user }: { user: User }) {
     setSelectedTopicId(null)
   }
 
-  function handleReply(replyMessage: string): string | null {
+  function handleReply(replyMessage: string, imageDataUrl?: string | null): string | null {
     if (!selectedTopic) return 'Tópico não encontrado.'
-    return replyToTopic(selectedTopic.id, replyMessage, user.name)
+    return replyToTopic(selectedTopic.id, replyMessage, user.name, imageDataUrl)
   }
 
   return (

@@ -26,8 +26,20 @@ export function useForum() {
     return commit(result.state)
   }
 
-  function replyToTopic(topicId: number, message: string, author: string): string | null {
-    const result = addReplyToState(stateRef.current, topicId, message, author)
+  function replyToTopic(
+    topicId: number,
+    message: string,
+    author: string,
+    imageDataUrl: string | null = null,
+  ): string | null {
+    const result = addReplyToState(
+      stateRef.current,
+      topicId,
+      message,
+      author,
+      undefined,
+      imageDataUrl,
+    )
     if (result.error) return result.error
     return commit(result.state)
   }

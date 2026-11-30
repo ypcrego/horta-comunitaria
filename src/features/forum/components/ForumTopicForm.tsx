@@ -11,6 +11,7 @@ import {
   TextareaInput,
 } from '@/shared/components'
 import type { NewTopicInput } from '../lib/forum'
+import { ForumImageField } from './ForumImageField'
 
 export function ForumTopicForm({
   userName,
@@ -24,11 +25,14 @@ export function ForumTopicForm({
   const [title, setTitle] = useState('')
   const [category, setCategory] = useState<ForumCategory>(FORUM_CATEGORIES[0])
   const [message, setMessage] = useState('')
+  const [imageDataUrl, setImageDataUrl] = useState<string | null>(null)
+  const [imageProcessing, setImageProcessing] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    const errorMessage = onSubmit({ title, category, message })
+    if (imageProcessing) return
+    const errorMessage = onSubmit({ title, category, message, imageDataUrl })
     if (errorMessage) setError(errorMessage)
   }
 
@@ -85,6 +89,14 @@ export function ForumTopicForm({
           />
         </FormField>
 
+        <ForumImageField
+          id="forum-topic-image"
+          value={imageDataUrl}
+          onChange={setImageDataUrl}
+          onProcessingChange={setImageProcessing}
+          className="mt-4"
+        />
+
         <div className="flex flex-wrap items-center justify-between gap-3 mt-4">
           <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
             Publicando como <strong style={{ color: 'var(--foreground)' }}>{userName}</strong>
@@ -100,7 +112,8 @@ export function ForumTopicForm({
             </button>
             <button
               type="submit"
-              className="px-4 py-2.5 text-sm font-medium"
+              disabled={imageProcessing}
+              className="px-4 py-2.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
               style={{
                 background: 'var(--primary)',
                 color: 'var(--primary-foreground)',

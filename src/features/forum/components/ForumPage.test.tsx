@@ -5,6 +5,16 @@ import { FORUM_STORAGE_KEY } from '@/shared/constants'
 import { LOCAL_STORAGE_SAVE_ERROR } from '@/shared/utils'
 import { ForumPage } from './ForumPage'
 
+vi.mock('../lib/image', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../lib/image')>()
+  return {
+    ...actual,
+    imageFileToDataUrl: vi.fn(async () => 'data:image/png;base64,Zm90bw=='),
+  }
+})
+
+const IMAGE_DATA_URL = 'data:image/png;base64,Zm90bw=='
+
 const coordinator: User = {
   name: 'Ana Beatriz Costa',
   email: 'coordenador@ufrn.br',
@@ -191,5 +201,81 @@ describe('ForumPage', () => {
     })
     expect(within(topicCard).getByText('1 resposta')).toBeInTheDocument()
     expect(screen.getByTestId('forum-stat-replies')).toHaveTextContent('4')
+  })
+
+  it('publica tópico com foto e permite ampliar a imagem', async () => {
+    renderPage(volunteer)
+
+    fireEvent.click(screen.getByRole('button', { name: '+ Novo tópico' }))
+    fireEvent.change(screen.getByLabelText('Título'), {
+      target: { value: 'Registro com foto' },
+    })
+    fireEvent.change(screen.getByLabelText('Mensagem'), {
+      target: { value: 'Foto do canteiro após o mutirão.' },
+    })
+
+    const file = new File(['foto'], 'canteiro.png', { type: 'image/png' })
+    fireEvent.change(screen.getByLabelText('Foto (opcional)'), {
+      target: { files: [file] },
+    })
+
+    expect(await screen.findByAltText('Prévia da foto anexada')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Publicar tópico' }))
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Tópico "Registro com foto" publicado no fórum.',
+    )
+
+    const topicCard = screen.getByRole('article', { name: 'Tópico: Registro com foto' })
+    const thumbnail = within(topicCard).getByAltText('Foto do tópico Registro com foto')
+    expect(thumbnail).toBeInTheDocument()
+
+    fireEvent.click(
+      within(topicCard).getByRole('button', {
+        name: 'Ampliar foto: Foto do tópico Registro com foto',
+      }),
+    )
+
+    expect(screen.getByRole('dialog', { name: 'Visualização da imagem' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Fechar visualização' })).toHaveFocus()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Fechar visualização' }))
+
+    expect(screen.queryByRole('dialog', { name: 'Visualização da imagem' })).not.toBeInTheDocument()
+
+    const stored = storedState()
+    expect(stored.topics.find((topic) => topic.title === 'Registro com foto')?.imageDataUrl).toBe(
+      IMAGE_DATA_URL,
+    )
+  })
+
+  it('publica resposta com foto', async () => {
+    renderPage(coordinator)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Comunicado: nova escala de rega' }))
+    const detail = screen.getByRole('region', {
+      name: 'Tópico Comunicado: nova escala de rega',
+    })
+
+    fireEvent.change(within(detail).getByLabelText('Resposta'), {
+      target: { value: 'Segue a foto do quadro de rega.' },
+    })
+    const file = new File(['foto'], 'quadro.png', { type: 'image/png' })
+    fireEvent.change(within(detail).getByLabelText('Foto (opcional)'), {
+      target: { files: [file] },
+    })
+
+    expect(await within(detail).findByAltText('Prévia da foto anexada')).toBeInTheDocument()
+    fireEvent.click(within(detail).getByRole('button', { name: 'Enviar resposta' }))
+
+    expect(screen.getByRole('status')).toHaveTextContent('Resposta publicada no tópico.')
+    expect(within(detail).getByAltText('Foto da resposta de Ana Beatriz Costa')).toBeInTheDocument()
+
+    const stored = storedState()
+    expect(stored.topics.find((topic) => topic.id === 3)?.replies[0]).toMatchObject({
+      author: 'Ana Beatriz Costa',
+      message: 'Segue a foto do quadro de rega.',
+      imageDataUrl: IMAGE_DATA_URL,
+    })
   })
 })
