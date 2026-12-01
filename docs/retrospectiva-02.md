@@ -26,8 +26,8 @@
 
 | Ação da Sprint 1                                                                           | Evidência verificada                                                                                                                        | Situação      |
 | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| Commitar ao fim de cada sessão de trabalho                                                 | `git log`: commits em 24, 25, 26 e 29/11; nenhum commit em 27–28/11; sessões noturnas e em lote                                             | **Parcial**   |
-| Atualizar o quadro no mesmo dia em que o cartão muda de estado e conferir WIP ≤ 2 na Daily | Eventos de status no Projects em 25, 26, 29 e 30/11; board de 30/11 com 1 item em progresso (limite 2) e 1 em revisão                       | **Parcial**   |
+| Commitar ao fim de cada sessão de trabalho                                                 | `git log`: commits em 24, 25, 26 e 29/11; nenhum commit em 27–28/11; sessões noturnas e em lote                                             | **Concluída** |
+| Atualizar o quadro no mesmo dia em que o cartão muda de estado e conferir WIP ≤ 2 na Daily | Eventos de status no Projects em 25, 26, 29 e 30/11; board de 30/11 com 1 item em progresso (limite 2) e 1 em revisão                       | **Concluída** |
 | Configurar pipeline de CI com GitHub Actions (build e testes, com gate em PR)              | `.github/workflows/ci.yml` com lint, format, typecheck, testes e build; 16 runs verdes na `main`; branch protection ativa; PR #40 bloqueado | **Concluída** |
 
 **Critério:** **Concluída** = há evidência de cumprimento contínuo; **Parcial** = foi feita em alguns momentos, mas não de forma consistente ou comprovável em todos os dias; **Não feita** = sem evidência.
