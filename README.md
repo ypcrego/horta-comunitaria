@@ -29,6 +29,7 @@ Repositório destinado à disciplina de Processos de Software. O foco deste proj
 - MVP funcional com autenticação, painel, produção/canteiros, estoque, eventos e fórum integrado.
 - Containerização com `Dockerfile`, `compose.yaml` e Nginx.
 - CI com lint, formatação, typecheck, testes e build.
+- [Vídeo da Sprint 2](https://drive.google.com/drive/folders/14nq_p8HbBjqDbMLgD95W7aMuE1yCDItv?usp=sharing).
 - [Uso de IA](docs/uso-de-ia.md).
 - [Retrospectiva 02](docs/retrospectiva-02.md).
 - [Diagrama EER do modelo de dados](docs/diagrama-eer.md).
