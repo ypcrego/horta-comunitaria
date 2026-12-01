@@ -79,6 +79,8 @@ A Sprint 1 não teve métricas de fluxo representativas; a retrospectiva 01 regi
 | **Rotina diária do quadro:** atualizar o cartão no mesmo dia, conferir WIP ≤ 2 e registrar o tempo de processamento | Georg e Yves | diariamente          | eventos de status do Projects e WIP no fim do dia                   |
 | **Protocolo de IA:** evidência antes de concluir, revisão humana de números e PRs pequenos                          | Georg e Yves | desde o primeiro uso | checklist de PR; números conferidos com `gh`/`git`; tamanho do diff |
 
+**Tamanho da equipe (hipótese):** em uma dupla, a revisão fica concentrada em uma pessoa e o acordo depende só da cobrança mútua, sem um terceiro ou registro formal para sustentar a cadência. Um grupo maior poderia reduzir esse risco ao distribuir a revisão e dar mais visibilidade ao acordo — mas o ganho viria dos mecanismos (papéis, prazos e acompanhamento), não do tamanho em si.
+
 ## 6. Limitações
 
 - A Sprint 1 não tinha lead time, cycle time, throughput ou WIP representativos; a comparação usa os dois PRs e o registro da retrospectiva 01.
