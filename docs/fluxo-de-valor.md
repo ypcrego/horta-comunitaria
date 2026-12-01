@@ -17,7 +17,7 @@
 
 **Eficiência média:** `(18,6 + 9,7 + 10,5) ÷ 3 ≈ 12,9%`.
 
-Ou seja: em média, **~87% do tempo foi espera**, não trabalho. O maior gargalo depois que o item começa é a **fila de revisão**: 92,4 h em média nos itens #24 e #26.
+Ou seja: em média, **~87% do tempo foi espera**, não trabalho. O maior gargalo depois que o item começa é a **fila de revisão**: 92,4 h em média nos itens #24 e #26. Depois da melhoria, a mediana de espera por revisão caiu para **22,92 h**; o #57, aberto após o acordo, foi revisado em **18 min**. O resultado completo está na seção 8.
 
 ## 1. Como ler
 
@@ -130,7 +130,7 @@ Os dois PRs foram abertos em 26/11 e aprovados em 29/11, minutos antes do merge.
 
 O gargalo principal **depois que o trabalho começa** é a fila de revisão. O backlog do #23 é uma espera anterior, de planejamento; entra como achado secundário.
 
-## 8. Melhoria proposta para a #30
+## 8. Melhoria aplicada e resultado (#30)
 
 | Campo         | Definição                                                                        |
 | ------------- | -------------------------------------------------------------------------------- |
@@ -140,9 +140,24 @@ O gargalo principal **depois que o trabalho começa** é a fila de revisão. O b
 | Métrica-alvo  | espera mediana `PR aberto → primeira revisão` **< 8 h** nos PRs medidos na #30   |
 | Linha de base | 92,51 h (#24) e 92,36 h (#26); média 92,44 h                                     |
 | Como medir    | `gh pr view <n> --json createdAt,reviews`                                        |
-| Depois        | a preencher na #30 com os PRs e as datas medidos                                 |
+| Depois        | mediana **22,92 h**; 1 de 3 PRs abaixo de 8 h; detalhes em 8.1                   |
 
-A melhoria ataca a fila que concentra 78,6–78,7% do lead time dos dois itens de revisão. O valor de 8 h é uma meta inicial; a #30 registra o resultado real, mesmo que não seja alcançado.
+### 8.1 — Resultado medido
+
+| PR  | Criado (UTC)        | Primeira revisão (UTC) |     Espera | Meta < 8 h? |
+| --- | ------------------- | ---------------------- | ---------: | ----------- |
+| #54 | 2026-11-30 01:11:11 | 2026-12-01 00:17:11    |    23,10 h | Não         |
+| #55 | 2026-11-30 01:22:31 | 2026-12-01 00:17:25    |    22,92 h | Não         |
+| #57 | 2026-12-01 00:09:00 | 2026-12-01 00:26:58    | **0,30 h** | **Sim**     |
+
+- **Antes:** média de 92,44 h (#24 e #26).
+- **Depois:** mediana de 22,92 h e média de 15,44 h.
+- **Redução:** 75,2% na mediana e 83,3% na média.
+- **Meta de 8 h:** atingida em 1 de 3 PRs (33,3%).
+- **#57:** aberto depois do acordo e revisado em **18 min**.
+- **#54 e #55:** já estavam abertos quando o SLA foi combinado; ainda assim, ficaram em ~23 h, uma redução grande contra as 92 h anteriores.
+
+A melhoria ataca a fila que concentrava 78,6–78,7% do lead time dos dois itens de revisão. O resultado é positivo, mas a amostra é pequena e de PRs de documentação; não é possível isolar o efeito do SLA do efeito do tamanho ou do tipo de PR.
 
 ## 9. Limitações
 
@@ -151,7 +166,9 @@ A melhoria ataca a fila que concentra 78,6–78,7% do lead time dos dois itens d
 - **Espera antes do PR:** é derivada do processamento estimado; inclui backlog e trabalho não commitado.
 - **Horas corridas:** noites e fins de semana entram no cálculo. O projeto não registra jornada.
 - **Sem produção:** o fluxo termina no merge na `main`; não há deploy separado, usuários ou incidentes.
-- **Amostra pequena:** três itens; o resultado mostra o padrão, não uma tendência estatística.
+- **Amostras pequenas:** três itens no “antes” e três PRs no “depois”; o resultado mostra um padrão, não uma tendência estatística.
+- **Amostra “depois”:** os PRs #54, #55 e #57 são de documentação, menores que as features do “antes”; não é possível isolar o efeito do SLA do efeito do tamanho ou do tipo de PR.
+- **#54 e #55 antes do acordo:** já estavam abertos quando o SLA foi combinado; o #57 é a amostra mais limpa do “depois”.
 - **Aprovação e CI:** a aprovação é o primeiro review registrado; o CI foi medido separadamente e incluído no processamento.
 - **Diff:** as linhas incluem testes e boilerplate; a taxa de 150 linhas/h já considera esse conjunto.
 
@@ -196,5 +213,21 @@ eficiência = processamento_total ÷ lead_time × 100
 | #24 / PR #43 |       21,87 h |             3,09 h |           92,51 h |          0,03 h |  117,49 h |      18,6% |
 | #26 / PR #44 |       11,46 h |            13,72 h |           92,36 h |          0,00 h |  117,54 h |       9,7% |
 | #23 / PR #52 |       12,47 h |           105,69 h |            0,02 h |          0,24 h |  118,42 h |      10,5% |
+
+### 10.5 — Depois da melhoria
+
+```bash
+for n in 54 55 57; do
+  gh pr view "$n" --repo "$REPO" --json number,createdAt,reviews \
+    --jq '[.number, .createdAt, .reviews[0].submittedAt,
+          (((.reviews[0].submittedAt | fromdateiso8601) - (.createdAt | fromdateiso8601)) / 3600)] | @tsv'
+done
+```
+
+| PR  | Espera por revisão | Meta < 8 h? |
+| --- | -----------------: | ----------- |
+| #54 |            23,10 h | Não         |
+| #55 |            22,92 h | Não         |
+| #57 |             0,30 h | Sim         |
 
 Os timestamps do GitHub estão em UTC. O documento mantém UTC nas tabelas e usa BRT apenas para contextualizar a Sprint 2.
